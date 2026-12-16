@@ -3,196 +3,149 @@ package model;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.Locale;
+import exception.GecersizTutarException;
 
-/**
- * Gelir ve gider kayitlarinin ortak ust sinifi.
- * Bu sinif soyut cunku tek basina bir islem anlami yok.
- * Islemin gelir mi gider mi olduguna alt siniflar karar veriyor.
- *
- * Id uretimi icin static sayac kullaniliyor. Boylece her yeni islem
- * kendi numarasini otomatik aliyor, programin baska yerinde numara tutmak
- * gerekmiyor.
-  *
-  * @author Cengiz Kilic
- */
-public abstract class Islem {
-
+/** Islem: gelir ve gider kayitlarinin ortak alanlarini tutan soyut ust sinif. */
+public abstract class Islem implements Comparable<Islem>, Raporlanabilir {
+    private static final DateTimeFormatter BICIM =
+            DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
     private static int sayac = 0;
-
     private int id;
     private String aciklama;
     private double tutar;
-    private String tarih;          // gg.aa.yyyy biciminde metin
-
-    /** Tarihlerin beklenen bicimi. Hem dogrulamada hem ay filtresinde kullanilir. */
-    private static final DateTimeFormatter TARIH_BICIMI =
-            DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
-
-    /** 1.1.2026 gibi tek haneli gun ve ay yazimlarini da kabul eden ikinci bicim. */
-    private static final DateTimeFormatter TARIH_BICIMI_KISA =
-            DateTimeFormatter.ofPattern("d.M.uuuu").withResolverStyle(ResolverStyle.STRICT);
-
-    /** Ay filtresi icin kullanilan bicim: 11.2026 */
-    private static final DateTimeFormatter AY_BICIMI =
-            DateTimeFormatter.ofPattern("MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
+    private LocalDate tarih;
     private Kategori kategori;
 
-    /** Yeni bir Islem nesnesi olusturur. */
-    public Islem(String aciklama, double tutar, String tarih, Kategori kategori) {
-        sayac = sayac + 1;
-        this.id = sayac;
+    /** Ortak alanlari dogrular, dosyadan gelen numarayi korur. */
+    public Islem(String aciklama, double tutar, String tarih, Kategori kategori) throws GecersizTutarException {
+        this(aciklama, tutar, tarih, kategori, 0);
+    }
+
+    /** Dosyadan yuklenen kaydin numarasini korur. */
+    protected Islem(String aciklama, double tutar, String tarih, Kategori kategori, int id)
+            throws GecersizTutarException {
         setAciklama(aciklama);
         setTutar(tutar);
         setTarih(tarih);
-        setKategori(kategori);
+        if (kategori == null) {
+            throw new IllegalArgumentException("kategori bos olamaz.");
+        }
+        this.kategori = kategori;
+        if (id > 0) {
+            this.id = id;
+        }
     }
 
-    /** Id degerini dondurur. */
+    /** Kayit numarasini dondurur, otomatik numara ilk cagrida atanir, sayac guncellenir. */
     public int getId() {
+        if (id == 0) {
+            if (sayac == Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("kayit numarasi siniri asildi.");
+            }
+            id = ++sayac;
+        } else if (id > sayac) {
+            sayac = id;
+        }
         return id;
     }
 
-    /** Aciklama degerini dondurur. */
-    public String getAciklama() {
-        return aciklama;
-    }
+    /** Kaydin aciklamasini dondurur. */
+    public String getAciklama() { return aciklama; }
 
-    /** Tutar degerini dondurur. */
-    public double getTutar() {
-        return tutar;
-    }
+    /** Kaydin tutarini dondurur. */
+    public double getTutar() { return tutar; }
 
-    /** Tarih degerini dondurur. */
-    public String getTarih() {
-        return tarih;
-    }
+    /** Kaydin tarihini gg.aa.yyyy biciminde metin olarak dondurur. */
+    public String getTarih() { return tarih.format(BICIM); }
 
-    /** Kategori degerini dondurur. */
-    public Kategori getKategori() {
-        return kategori;
-    }
+    /** Kaydin tarihini LocalDate olarak dondurur. */
+    public final LocalDate getTarihDegeri() { return tarih; }
 
-    /** Aciklama bos birakilamaz. */
-    public void setAciklama(String aciklama) {
-        if (aciklama == null || aciklama.trim().equals("")) {
-            System.out.println("Uyari: aciklama bos birakilamaz, eski deger korundu.");
-            return;
+    /** Kaydin kategorisini dondurur. */
+    public Kategori getKategori() { return kategori; }
+
+    /** Aciklamayi bos olmayacak sekilde ayarlar. */
+    public final void setAciklama(String aciklama) {
+        if (aciklama == null || aciklama.trim().isEmpty()) {
+            throw new IllegalArgumentException("aciklama bos olamaz.");
         }
-        this.aciklama = aciklama;
+        this.aciklama = aciklama.trim();
     }
 
-    /** Tutar sifir veya eksi olamaz. */
-    public void setTutar(double tutar) {
-        if (tutar <= 0) {
-            System.out.println("Uyari: tutar sifir veya eksi olamaz, eski deger korundu.");
-            return;
+    /** Tutari sifirdan buyuk ve sonlu olacak sekilde ayarlar. */
+    public final void setTutar(double tutar) throws GecersizTutarException {
+        if (!(tutar > 0) || !Double.isFinite(tutar)) {
+            throw new GecersizTutarException("tutar sifir veya eksi olamaz.");
         }
         this.tutar = tutar;
     }
 
-    /**
-     * Tarihi dogrular ve atar. gg.aa.yyyy biciminde olmayan metin reddedilir,
-     * eski deger korunur. Dogrulama java.time.LocalDate ile yapiliyor.
-     */
-    public void setTarih(String tarih) {
-        if (!gecerliTarih(tarih)) {
-            System.out.println("Uyari: tarih gg.aa.yyyy biciminde olmali, eski deger korundu.");
-            return;
-        }
-        this.tarih = tarih;
+    /** Tarihi gg.aa.yyyy biciminde, takvimde gecerli olacak sekilde ayarlar. */
+    public final void setTarih(String tarih) {
+        this.tarih = tarihCoz(tarih);
     }
 
-    /** Kategori null olamaz, eski deger korunur. */
-    public void setKategori(Kategori kategori) {
-        if (kategori == null) {
-            System.out.println("Uyari: kategori bos olamaz, eski deger korundu.");
-            return;
-        }
-        this.kategori = kategori;
-    }
-
-    /**
-     * Metnin gg.aa.yyyy biciminde gecerli bir tarih olup olmadigini soyler.
-     * 31.02.2026 gibi takvimde olmayan gunler de reddedilir.
-     */
-    public static boolean gecerliTarih(String tarih) {
-        if (tarih == null || tarih.trim().equals("")) {
-            return false;
-        }
+    /** Tarih metnini LocalDate'e cevirir, gecersizse IllegalArgumentException firlatir. */
+    protected static LocalDate tarihCoz(String tarih) {
         try {
-            LocalDate.parse(tarih.trim(), TARIH_BICIMI);
-            return true;
-        } catch (DateTimeParseException hata) {
-            try {
-                LocalDate.parse(tarih.trim(), TARIH_BICIMI_KISA);
-                return true;
-            } catch (DateTimeParseException ikinciHata) {
-                return false;
-            }
+            return LocalDate.parse(tarih, BICIM);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("tarih gg.aa.yyyy biciminde olmali.");
         }
     }
 
-    /** Ay filtresi icin tarihin ay ve yilini MM.yyyy biciminde dondurur. */
-    public String ayYil() {
-        return ay().format(AY_BICIMI);
-    }
-
-    /** Tarihi YearMonth olarak dondurur, karsilastirma ve filtre bunu kullanir. */
-    public YearMonth ay() {
-        String temiz = tarih.trim();
-        try {
-            return YearMonth.from(LocalDate.parse(temiz, TARIH_BICIMI));
-        } catch (DateTimeParseException hata) {
-            return YearMonth.from(LocalDate.parse(temiz, TARIH_BICIMI_KISA));
-        }
-    }
-
-    /** Sayac degerini dondurur. */
-    public static int getSayac() {
-        return sayac;
-    }
-
-    // Bu islemin butceye etkisi. Gelirde arti, giderde eksi doner.
-    /** Govdesi yok, cunku her alt sinif kendi isaretini kendisi biliyor. */
+    /** Islem turune gore butceye etkisini dondurur. */
     public abstract double butceEtkisi();
 
-    /** Islemin turu. Ekranda yazilan etiketi alt sinif belirliyor. */
+    /** Islem turunun adini dondurur. */
     public abstract String tip();
 
-    /**
-     * Parayi nokta ayirici ile yazar. Metot static, cunku bir nesneye
-     * bagli degil, sadece sayiyi bicimlendiriyor.
-     */
-    public static String paraYaz(double deger) {
-        long kurus = Math.round(Math.abs(deger) * 100);
-        long tam = kurus / 100;
-        long kalan = kurus % 100;
-        String sonuc = "" + tam + ".";
-        if (kalan < 10) {
-            sonuc = sonuc + "0";
+    /** Kayitlari once tarihe, esitlikte numaraya gore siralar. */
+    @Override
+    public int compareTo(Islem diger) {
+        int sonuc = tarih.compareTo(diger.tarih);
+        if (sonuc != 0) {
+            return sonuc;
         }
-        return sonuc + kalan;
+        return Integer.compare(getId(), diger.getId());
     }
 
-    /**
-     * Ekranda gorunen satir. Alt siniflar bunu super.toString() ile
-     * genisletiyor, yani ortak kismi bir kere burada yaziyorum.
-     */
+    /** Kaydin ayini YearMonth olarak dondurur. */
+    public YearMonth ayDegeri() {
+        return YearMonth.from(tarih);
+    }
+
+    /** Kaydi rapor satirina cevirir. */
+    @Override
+    public String raporSatiri() {
+        String isaret = butceEtkisi() < 0 ? "-" : "+";
+        return getTarih() + " | " + tip() + " | " + aciklama + " | " + isaret + paraYaz(tutar) + " TL";
+    }
+
+    /** Kaydi dosyaya yazilacak tek satira cevirir. */
+    public String dosyaSatiri() {
+        return "I|" + getId() + "|" + tip() + "|" + temizle(aciklama) + "|" + tutar + "|"
+                + getTarih() + "|" + kategori.getAd() + ekAlan();
+    }
+
+    /** Alt sinifin dosya satirina ekledigi alanlari dondurur. */
+    protected String ekAlan() { return ""; }
+
+    /** Dikey cizgiyi bosluga cevirir, dosya alan sayisi bozulmaz. */
+    protected static String temizle(String metin) {
+        return metin.replace("|", " ");
+    }
+
+    /** Kaydi ekran icin okunur metne cevirir. */
     @Override
     public String toString() {
-        String kategoriAdi = "yok";
-        if (kategori != null) {
-            kategoriAdi = kategori.getAd();
-        }
+        return "#" + getId() + " | " + raporSatiri() + " | " + kategori;
+    }
 
-        String isaret = "+";
-        if (butceEtkisi() < 0) {
-            isaret = "-";
-        }
-
-        return "#" + id + " | " + tip() + " | " + tarih + " | " + aciklama
-                + " | " + isaret + paraYaz(tutar) + " TL | Kategori: " + kategoriAdi;
+    /** Tutari iki basamakli ve isaretsiz metne cevirir. */
+    public static String paraYaz(double deger) {
+        return String.format(Locale.ROOT, "%.2f", Math.abs(deger));
     }
 }

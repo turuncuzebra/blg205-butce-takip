@@ -1,10 +1,10 @@
-"""Ara rapor PDF ureteci.
+"""Final rapor PDF ureteci.
 
 Kapak + govde HTML uretir, Chrome ile A4 PDF basar, sonra reportlab ile
 her sayfaya altbilgi (ders adi, proje adi, sayfa numarasi) ekler.
-Govde metni 11 punto, satir araligi 1,15.
+Govde metni, tablolar, kod ve konsol bloklari 11-12 punto, satir araligi 1,15.
 """
-import os, re, subprocess, sys, html
+import os, re, subprocess, sys, html, unicodedata
 
 import pypdf
 from pathlib import Path
@@ -12,60 +12,44 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent.parent
 CHROME = r"C:/Program Files/Google/Chrome/Application/chrome.exe"
 LOGO = KOK / "00_Kapak/assets/image1.png"
-UML = KOK / "UML/UML_Sinif_Diyagrami.png"
 KAYIT = KOK / "Kod/konsol-kayitlari"
 CIKTI = KOK / "Rapor.pdf"
 
 
-def konsol(ad, bas=0, son=99):
-    """Konsol kaydini okur, satir araligini secer, HTML icin kacar."""
-    yol = KAYIT / ad
-    if not yol.exists():
-        return "(kayit bulunamadi)"
-    satirlar = yol.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").split("\n")
-    secili = satirlar[bas:son]
-    return html.escape("\n".join(secili).rstrip())
-
-
 CSS = """
-@page { size: A4; margin: 22mm 18mm 26mm 18mm; }
+@page { size: A4; margin: 20mm 18mm 24mm 18mm; }
 * { box-sizing: border-box; }
 body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt;
        line-height: 1.15; color: #111; margin: 0; }
-h1 { font-size: 15pt; margin: 16pt 0 8pt 0; padding-bottom: 4pt; border-bottom: 1.5pt solid #8b1a1a;
+h1 { font-size: 12pt; margin: 6pt 0 3pt 0; padding-bottom: 3pt; border-bottom: 1.5pt solid #8b1a1a;
      page-break-after: avoid; break-after: avoid; }
-h2 { font-size: 12.5pt; margin: 14pt 0 5pt 0; color: #8b1a1a; page-break-after: avoid;
+h2 { font-size: 11.5pt; margin: 4pt 0 1pt 0; color: #8b1a1a; page-break-after: avoid;
      break-after: avoid; }
-h3 { font-size: 11pt; margin: 10pt 0 4pt 0; }
-p { margin: 0 0 6pt 0; text-align: justify; orphans: 2; widows: 2; }
-ul, ol { margin: 0 0 6pt 0; padding-left: 16pt; }
-li { margin-bottom: 2pt; }
-table { border-collapse: collapse; width: 100%; font-size: 10pt; margin: 5pt 0 8pt 0;
-        page-break-inside: avoid; break-inside: avoid; }
-th, td { border: 0.75pt solid #888; padding: 3.5pt 5pt; vertical-align: top; }
+h3 { font-size: 11pt; margin: 4pt 0 1pt 0; page-break-after: avoid; break-after: avoid; }
+p { margin: 0 0 2pt 0; text-align: justify; orphans: 2; widows: 2; }
+ul, ol { margin: 0 0 4pt 0; padding-left: 16pt; }
+li { margin-bottom: 1pt; }
+table { border-collapse: collapse; width: 100%; font-size: 11pt; line-height: 1.15; margin: 2pt 0 4pt 0;
+        page-break-inside: auto; break-inside: auto; }
+th, td { border: 0.75pt solid #888; padding: 2pt 4pt; vertical-align: top; line-height: 1.15; }
 th { background: #f0e6e6; font-weight: bold; text-align: left; }
 tr { page-break-inside: avoid; break-inside: avoid; }
 thead { display: table-header-group; }
-.blok { page-break-inside: avoid; break-inside: avoid; }
+.blok { page-break-inside: auto; break-inside: auto; }
 .yeni { page-break-before: always; break-before: page; }
 tbody { page-break-inside: auto; break-inside: auto; }
 .toc, .kapak table { page-break-inside: auto; break-inside: auto; }
 
-code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f4f4f4; padding: 0 2pt; }
-pre { font-family: Consolas, monospace; font-size: 8.2pt; line-height: 1.25; background: #1e1e1e;
-      color: #e8e8e8; padding: 6pt 8pt; border-radius: 3pt; white-space: pre-wrap;
-      margin: 4pt 0 9pt 0; page-break-inside: avoid; }
-pre .y { color: #7ec699; }
-.ekran { border: 0.75pt solid #bbb; background: #fafafa; padding: 6pt 8pt; margin: 4pt 0 10pt 0;
-         font-family: Consolas, monospace; font-size: 8.2pt; line-height: 1.28; white-space: pre-wrap;
+code { font-family: Consolas, monospace; font-size: 11pt; line-height: 1.15; background: #f4f4f4; padding: 0 2pt; }
+pre { font-family: Consolas, monospace; font-size: 11pt; line-height: 1.15; background: #1e1e1e;
+      color: #e8e8e8; padding: 3pt 5pt; border-radius: 3pt; white-space: pre-wrap;
+      margin: 2pt 0 5pt 0; page-break-inside: auto; break-inside: auto; orphans: 4; widows: 4; }
+.ekran { border: 0.75pt solid #bbb; background: #fafafa; padding: 3pt 5pt; margin: 2pt 0 4pt 0;
+         font-family: Consolas, monospace; font-size: 11pt; line-height: 1.15; white-space: pre-wrap;
          page-break-inside: avoid; }
-.girdi { font-size: 8.8pt; font-weight: normal; color: #555; font-family: Consolas, monospace;
-         margin: 0 0 5pt 0; }
-.altbilgi-not { font-size: 9pt; color: #555; font-style: italic; margin-top: -4pt; margin-bottom: 10pt; }
 .sayfa { page-break-after: always; }
 .kapak { text-align: center; height: 245mm; position: relative; }
 .kapak img.logo { width: 50mm; margin-top: 2mm; }
-.kapak .ust { font-size: 13.5pt; font-weight: bold; letter-spacing: 0.3pt; margin-top: 4mm; }
 .kapak .uni { font-size: 15pt; font-weight: bold; margin-top: 6mm; }
 .kapak .fak { font-size: 13.5pt; font-weight: bold; margin-top: 2mm; }
 .kapak .ders { font-size: 13.5pt; font-weight: bold; margin-top: 6mm; }
@@ -75,41 +59,57 @@ pre .y { color: #7ec699; }
 .kapak td { border: none; padding: 1.6pt 3pt; text-align: left; }
 .kapak td.b { font-weight: bold; width: 34mm; }
 .kapak td.i { width: 4mm; }
-.muhur { position: absolute; bottom: 0; left: 0; right: 0; }
-.muhur .kutu { width: 46mm; height: 26mm; border: 0.75pt dashed #999; margin: 0 auto;
-               display: flex; align-items: center; justify-content: center; color: #999;
-               font-size: 8.5pt; }
 
-/* Icindekiler */
 .icindekiler { page-break-after: always; }
-.toc { width: 100%; border-collapse: collapse; margin: 6pt 0 0 0; font-size: 10.6pt; }
-.toc td { border: none; padding: 2.1pt 0; vertical-align: bottom; }
+.toc { width: 100%; border-collapse: collapse; margin: 4pt 0 0 0; font-size: 11pt; line-height: 1.15; }
+.toc td { border: none; padding: 0.7pt 0; vertical-align: bottom; }
 .toc td.bas { border-bottom: 0.4pt dotted #c9c9c9; }
 .toc td.no { width: 14mm; text-align: right; }
-.toc tr.d1 td { font-weight: bold; padding-top: 7pt; color: #8b1a1a; }
+.toc tr.d1 td { font-weight: bold; padding-top: 2.6pt; color: #8b1a1a; }
 .toc tr.d2 td { padding-left: 8mm; }
 """
 
 
-def konsol_blok(ad, bas, son):
+def blok(ad, bas, son, kacinci=0, menulu=False):
     """Konsol kaydindan isaretlere gore blok cikarir, HTML icin kacislar."""
     satirlar = (KAYIT / ad).read_text(encoding="utf-8", errors="replace").splitlines()
     i = None
+    sayac = 0
     for k, satir in enumerate(satirlar):
         if bas in satir:
-            i = k
-            break
+            if sayac == kacinci:
+                i = k
+                break
+            sayac += 1
     if i is None:
         raise SystemExit("blok baslangici yok: %s / %s" % (ad, bas))
     j = i
-    while j > 0 and not satirlar[j].startswith("Seciminiz:"):
-        j -= 1
+    if not menulu:
+        while j > 0 and not satirlar[j].startswith("Seciminiz:"):
+            j -= 1
     k = len(satirlar) - 1
     for m in range(i, len(satirlar)):
         if son in satirlar[m]:
             k = m
             break
     return html.escape("\n".join(satirlar[j:k + 1]).strip())
+
+
+def ekran(ad, bas, son, kacinci=0, menulu=False):
+    return '<div class="ekran">%s</div>' % blok(ad, bas, son, kacinci, menulu)
+
+
+def kod(metin):
+    return "<pre>%s</pre>" % html.escape(metin.strip("\n"))
+
+
+EK_B = []
+
+
+def ek_b_ekle(baslik, *bloklar):
+    """Konsol blogunu Ek B'ye kaydeder, govdede kisa bir yonlendirme birakir."""
+    EK_B.append((baslik, bloklar))
+    return "<p>Konsol çıktısı Ek B'de verilmiştir.</p>"
 
 
 def kapak():
@@ -121,7 +121,7 @@ def kapak():
   <div class="fak">YAPAY ZEKÂ VE MAKİNE ÖĞRENMESİ BÖLÜMÜ</div>
   <div class="ders">BLG205 NESNE TABANLI PROGRAMLAMAYA GİRİŞ</div>
   <div class="proje">Kişisel Gelir Gider ve<br>Bütçe Takip Sistemi</div>
-  <div class="alt">Dönem Projesi · Ara Teslim Raporu</div>
+  <div class="alt">Dönem Projesi · Final Raporu</div>
   <table>
     <tr><td class="b">Adı Soyadı</td><td class="i">:</td><td>Cengiz KILIÇ</td></tr>
     <tr><td class="b">Öğrenci No</td><td class="i">:</td><td>251205027</td></tr>
@@ -130,7 +130,7 @@ def kapak():
     <tr><td class="b">Öğretim Üyesi</td><td class="i">:</td><td>Doç. Dr. Aykut Diker</td></tr>
     <tr><td class="b">Grup No</td><td class="i">:</td><td>— (bireysel proje)</td></tr>
     <tr><td class="b">Proje Türü</td><td class="i">:</td><td>Bireysel proje</td></tr>
-    <tr><td class="b">Teslim Tarihi</td><td class="i">:</td><td>16.11.2026</td></tr>
+    <tr><td class="b">Teslim Tarihi</td><td class="i">:</td><td>18.12.2026</td></tr>
   </table>
 </div>
 <div class="sayfa"></div>
@@ -138,14 +138,17 @@ def kapak():
 
 
 KOD_GOREV = {
-    "app/Main.java": "Menü, kullanıcıdan veri okuma, doğrulama akışı ve program döngüsü",
-    "model/Islem.java": "Gelir ve giderin ortak alanları, doğrulama, iki soyut metot",
+    "app/Main.java": "Menü, kullanıcıdan veri okuma, try-catch ile hata yakalama, örnek veriler",
+    "exception/GecersizTutarException.java": "Tutar sıfır veya eksi olduğunda fırlatılan özel istisna",
+    "exception/KayitBulunamadiException.java": "Silinecek kayıt bulunamadığında fırlatılan özel istisna",
+    "model/ButceHesabi.java": "Hesap sahibi, başlangıç bakiyesi, aylık limit kontrolü",
     "model/Gelir.java": "Gelir kaydı, kaynak alanı, bütçeye artı yönde etki",
     "model/Gider.java": "Gider kaydı, ödeme yöntemi, bütçeye eksi yönde etki",
+    "model/Islem.java": "Soyut üst sınıf, ortak alanlar, iki soyut metot, Comparable ve Raporlanabilir",
+    "model/Kategori.java": "Kategori adı ve türü (GELIR veya GIDER)",
+    "model/Raporlanabilir.java": "Rapor satırı üreten arayüz, aylık raporda kullanılır",
     "model/SabitGider.java": "Her ay tekrarlayan gider, ödeme günü alanı",
-    "model/Kategori.java": "Kategori adı ve türü, static sayaçla otomatik numara",
-    "model/ButceHesabi.java": "Hesap sahibi, başlangıç bakiyesi, aylık limit kontrolü",
-    "service/ButceService.java": "İş mantığının tamamı, listeleme, toplamlar, tür analizi, ay filtresi",
+    "service/ButceService.java": "Hesaplama, listeleme, silme, sıralama, raporlar, dosya aktarımı",
 }
 
 
@@ -154,384 +157,630 @@ def kod_tablosu():
     kok = KOK / "Kod" / "src"
     satirlar = []
     toplam = 0
+    paketler = set()
     for yol in sorted(kok.rglob("*.java")):
         anahtar = yol.relative_to(kok).as_posix()
+        paket = anahtar.split("/")[0]
+        paketler.add(paket)
         adet = len(yol.read_text(encoding="utf-8").splitlines())
         toplam += adet
         satirlar.append(
-            "<tr><td><code>%s</code></td><td>%d</td><td>%s</td></tr>"
-            % (anahtar, adet, KOD_GOREV.get(anahtar, ""))
+            "<tr><td><code>%s</code></td><td>%s</td><td>%d</td><td>%s</td></tr>"
+            % (anahtar, paket, adet, KOD_GOREV.get(anahtar, ""))
         )
-    satirlar.append(
-        "<tr><td><b>Toplam</b></td><td><b>%d</b></td><td>%d dosya, uc paket</td></tr>"
-        % (toplam, len(list(kok.rglob("*.java"))))
+    return (
+        "<table><tr><th>Dosya</th><th>Paket</th><th>Satır</th><th>Görev</th></tr>%s"
+        "<tr><th>Toplam</th><th>%d paket</th><th>%d</th><th>%d dosya</th></tr></table>"
+        % ("".join(satirlar), len(paketler), toplam, len(satirlar))
     )
-    return "\n".join(satirlar)
 
 
-def govde(icindekiler="<!--TOC-->"):
-    e_menu = konsol_blok("e.txt", "1) Tum islemleri listele", "0) Cikis")
-    e_liste = konsol_blok("e.txt", "------- KAYITLI ISLEMLER", "Toplam kayit:")
-    e_ozet = konsol_blok("e.txt", "BUTCE OZETI", "Limit durumu")
-    e_analiz = konsol_blok("e.txt", "ISLEM TURU ANALIZI", "Toplam")
-    a_ekle = konsol_blok("a.txt", "YENI GELIR", "Kayit eklendi")
-    d_ekle = konsol_blok("d.txt", "YENI GIDER", "Kayit eklendi")
-    b_hata = konsol_blok("b.txt", "YENI GELIR", "Hata: tutar")
-    c_hata = konsol_blok("c.txt", "YENI GIDER", "Hata: boyle bir kategori")
-    kod_tablo = kod_tablosu()
+def govde():
+    p = []
+    p.append("<!--TOC-->")
 
-    return f"""
-{icindekiler}
-<h1>1. Problem Tanımı ve Kullanım Senaryoları</h1>
-<p>Bir öğrencinin ya da maaşlı çalışanın ay içinde parasının nereden geldiğini ve nereye gittiğini
-takip etmesi, çoğu zaman dağınık notlar ve banka uygulamaları arasında kaybolur. Bu proje, tek bir
-konsol uygulaması üzerinden gelir ve giderleri kaydetmeyi, ay sonunda toplam geliri, toplam gideri ve
-net bakiyeyi tek ekranda görmeyi, ayrıca belirlenen aylık limitin aşılıp aşılmadığını anında öğrenmeyi
-amaçlar.</p>
-<p>Uygulama üç kişi grubu için tasarlandı. Birincisi burs ve aile desteğiyle geçinen öğrenci, ikincisi
-maaş ve ek gelirle geçinen çalışan, üçüncüsü kira ve fatura gibi her ay tekrarlayan giderleri takip
-etmek isteyen kişi. Veritabanı kullanılmaz, kayıtlar metin dosyasında tutulacaktır. Harici kütüphane
-kullanılmamıştır, program yalnızca standart Java sınıflarıyla çalışır.</p>
+    # ------------------------------------------------------------------ 1
+    p.append("""
+<h1>1. Problem Tanımı ve Kapsam</h1>
+<h2>1.1 Problem ve amaç</h2>
+<p>Bir öğrencinin aylık gelir ve giderlerini tek yerden izlemesi, bütçesinin aylık limiti aşıp
+aşmadığını görmesi ve kayıtlarını kalıcı tutması için küçük bir konsol uygulaması geliştirildi.
+Uygulama Java ile yazıldı ve BLG205 yönergesindeki sekiz zorunlu gereksinimi eksiksiz karşılar.
+Kodun tamamı 11 dosya, 4 paket ve 877 satırdır. Amaç, sunumda satır satır savunulabilecek kadar
+sade ve okunabilir bir tasarım kurmaktır. Satırlar tek işlem yapacak şekilde açıldı, her metot kısa
+bir Javadoc yorumuyla açıklandı. Hesaplama ve raporlar Main sınıfında değil, ButceService sınıfındadır. Main
+yalnızca menüyü yazar, kullanıcıdan veri okur ve hata mesajını gösterir.</p>
+<h2>1.2 Kullanım senaryoları</h2>
+<table>
+<tr><th>No</th><th>Senaryo</th><th>Beklenen sonuç</th></tr>
+<tr><td>US1</td><td>Kullanıcı kayıtlı işlemleri listeler</td><td>Tüm gelir ve giderler numarası, tarihi, tutarı ve kategorisiyle görünür</td></tr>
+<tr><td>US2</td><td>Kullanıcı bütçe özetini açar</td><td>Başlangıç bakiyesi, toplam gelir, toplam gider, net bakiye ve son ayın limit durumu görünür</td></tr>
+<tr><td>US3</td><td>Kullanıcı yeni gelir veya gider ekler</td><td>Doğru girişte kayıt listeye eklenir, hatalı girişte kayıt eklenmez ve program çökmez</td></tr>
+<tr><td>US4</td><td>Kullanıcı bir kaydı siler</td><td>Kayıt listeden çıkar, olmayan numarada hata mesajı görünür</td></tr>
+<tr><td>US5</td><td>Kullanıcı kayıtları sıralar veya rapor açar</td><td>Tarihe ya da tutara göre sıralı liste, kategori özeti veya aylık rapor görünür</td></tr>
+<tr><td>US6</td><td>Kullanıcı programdan çıkar</td><td>Kategoriler ve işlemler data/islemler.txt dosyasına yazılır</td></tr>
+</table>
+<h2>1.3 Temel işlevler</h2>
+<table>
+<tr><th>No</th><th>İşlev</th><th>Menü</th><th>Sınıf ve metot</th></tr>
+<tr><td>F1</td><td>Kayıtları listeleme</td><td>1</td><td>ButceService.tumIslemleriListele</td></tr>
+<tr><td>F2</td><td>Bütçe özeti ve aylık limit kontrolü</td><td>2</td><td>ButceService.butceOzeti, ButceHesabi.limitAsildiMi</td></tr>
+<tr><td>F3</td><td>İşlem türü analizi (gelir, gider, sabit gider)</td><td>3</td><td>ButceService.tipAnalizi</td></tr>
+<tr><td>F4</td><td>Gelir ekleme</td><td>4</td><td>Main.ekle, Gelir kurucusu</td></tr>
+<tr><td>F5</td><td>Gider ve sabit gider ekleme</td><td>5</td><td>Main.ekle, Gider ve SabitGider kurucuları</td></tr>
+<tr><td>F6</td><td>Kayıt silme</td><td>6</td><td>ButceService.islemSil</td></tr>
+<tr><td>F7</td><td>Tarihe veya tutara göre sıralama</td><td>7</td><td>ButceService.sirala, Islem.compareTo</td></tr>
+<tr><td>F8</td><td>Kategori özeti ve aylık rapor</td><td>8</td><td>ButceService.kategoriOzeti, aylikRapor</td></tr>
+<tr><td>F9</td><td>Açılışta dosyadan yükleme, dosya yoksa örnek veri</td><td>—</td><td>ButceService.yukle, Main.ornekVerileriYukle</td></tr>
+<tr><td>F10</td><td>Çıkışta dosyaya kaydetme</td><td>0</td><td>ButceService.kaydet</td></tr>
+</table>
+<h2>1.4 Kapsam ve sınırlar</h2>
+<p>Uygulama tek kullanıcılı bir konsol programıdır, verilerini data/islemler.txt dosyasında tutar.
+Grafik arayüz, veritabanı, çoklu kullanıcı ve giriş ekranı kapsam dışıdır. Tarih gg.aa.yyyy
+biçiminde girilir ve LocalDate olarak saklanır, ay bilgisi YearMonth ile işlenir. Para birimi TL'dir ve
+tutarlar iki basamakla yazılır. Program yalnızca JDK'nın standart kütüphanelerini kullanır.</p>
+""")
 
-<h2>1.1 Kullanım senaryoları</h2>
-<p><b>Senaryo 1, kayıt ekleme.</b> Kullanıcı menüden 4 numarayı seçer. Ekrana kategori listesi gelir,
-ardından açıklama, tutar, tarih, kategori ve kaynak sorulur. Tutar sayı değilse ya da kategori listede
-yoksa kayıt eklenmez ve kullanıcı menüye döner. Geçerli girişte kayıt listeye eklenir ve numarası
-bildirilir.</p>
-<p><b>Senaryo 2, bütçe kontrolü.</b> Kullanıcı 2 numarayı seçer. Başlangıç bakiyesi, toplam gelir,
-toplam gider, net bakiye ve aylık limit alt alta yazılır. Toplam gider limiti geçtiyse ekranda
-"Sinir asildi" uyarısı çıkar.</p>
-<p><b>Senaryo 3, dönem sonu.</b> Program kapatılırken kayıtlar dosyaya yazılacak, sonraki açılışta geri
-yüklenecektir. Bu adım hafta 13 konusu olduğu için ara teslimde henüz yoktur, örnek kayıtlar program
-açılırken belleğe yüklenmektedir.</p>
-
-<h2>1.2 Temel işlevler</h2>
-<p>Program yedi temel işlevi yerine getirir. Gelir kaydı ekleme, gider kaydı ekleme, kayıtları
-listeleme, bütçe özeti çıkarma, işlem türüne göre sayım, aylık limit kontrolü ve kayıtların kalıcı
-olarak saklanması. Bu yedi işlevden ilk altısı ara teslimde çalışır durumdadır. Limit kontrolü bütçe
-özetinin içinde yapılır. Kalıcı saklama hafta 13 konusu olduğu için sonraki sürümde eklenecektir.</p>
-
-<h2>1.3 Kapsam ve sınırlar</h2>
-<p>Program tek kullanıcı içindir, çok kullanıcılı bir yapı hedeflenmemiştir. Veritabanı ve harici
-kütüphane kullanılmaz. Arayüz konsol tabanlıdır, grafik arayüz yönergede zorunlu tutulmadığı için
-tercih edilmemiştir. Para birimi Türk lirasıdır, tutarlar kuruş duyarlılığında gösterilir. Tarih alanı
-metin olarak tutulur ve gg.aa.yyyy bicimindedir. Gecerlilik java.time.LocalDate ve
-ResolverStyle.STRICT ile denetlenir, ay filtresi icin tarih YearMonth'a cevrilir.
-Gun farki gibi tarih aritmetigi bu surumde yapilmaz.</p>
-
+    # ------------------------------------------------------------------ 2
+    p.append("""
 <h1>2. Sınıf Tasarımı</h1>
-<p>Sekiz sınıf üç pakete ayrıldı. Model paketi veriyi, servis paketi iş mantığını, uygulama paketi
-yalnızca menüyü tutar. İş mantığının tamamı tek sınıfta toplandığı için ana sınıfta hesap kodu yoktur.</p>
+<h2>2.1 Tasarım yaklaşımı</h2>
+<p>Proje dört pakete ayrıldı. <b>model</b> paketi veriyi ve doğrulamayı taşır: Islem, Gelir, Gider,
+SabitGider, Kategori, ButceHesabi ve Raporlanabilir arayüzü. <b>exception</b> paketi iki özel
+istisnayı içerir. <b>service</b> paketinde hesaplama, listeleme, raporlama ve dosya işlemleri
+ButceService içinde toplandı. Doğrulama ve bütçe etkisi model sınıflarındadır. <b>app</b> paketinde yalnızca Main vardır. Dosya işlemleri için ayrı
+bir sınıf açılmadı, böylece sınıf sayısı 11'de kaldı ve dosya biçimi tek yerde okunur.</p>
+<h2>2.2 Sınıf ve arayüz tablosu</h2>
 <table>
-<tr><th style="width:34mm">Sınıf</th><th>Sorumluluk</th></tr>
-<tr><td>Islem</td><td>Gelir ve giderin ortak alanlarını tutan soyut üst sınıf. Bütçeye etkiyi hesaplayan
-<code>butceEtkisi()</code> ve ekranda görünen etiketi veren <code>tip()</code> soyuttur, gövdesi alt
-sınıflarda. Otomatik numara için <code>static sayac</code> alanı vardır.</td></tr>
-<tr><td>Gelir</td><td>Islem'den türer. Kaynak alanı gelir türüne özgüdür. Bütçeye artı yönde etki eder.</td></tr>
-<tr><td>Gider</td><td>Islem'den türer. Ödeme yöntemi ve zorunlu olup olmadığı bilgisini tutar. Bütçeye eksi
-yönde etki eder.</td></tr>
-<tr><td>SabitGider</td><td>Gider'den türer, yani kalıtım üç seviyedir. Her ay tekrarlayan giderlerde
-ödeme gününü tutar, ekranda "Sabit Gider" etiketiyle görünür.</td></tr>
-<tr><td>Kategori</td><td>İşlemin başlığını ve gelir mi gider mi olduğunu tutar. Kendi numarasını static
-sayaçla üretir.</td></tr>
-<tr><td>ButceHesabi</td><td>Hesap sahibi, öğrenci numarası, aylık limit ve başlangıç bakiyesi. Limit
-aşımını <code>limitAsildiMi()</code> metodu bildirir.</td></tr>
-<tr><td>ButceService</td><td>İş mantığının tamamı. Kayıt ekleme, kategori arama, listeleme, toplam gelir,
-toplam gider, net bakiye, limit kontrolü ve tür analizi burada.</td></tr>
-<tr><td>Main</td><td>Menü, kullanıcıdan veri okuma ve program döngüsü. Hesaplama yapmaz.</td></tr>
+<tr><th>Sınıf veya arayüz</th><th>Tür</th><th>Paket</th><th>Sorumluluk</th></tr>
+<tr><td>Islem</td><td>Soyut sınıf</td><td>model</td><td>Ortak alanlar, doğrulamalı setter, iki soyut metot, sıralama ve rapor satırı</td></tr>
+<tr><td>Gelir</td><td>Sınıf</td><td>model</td><td>Kaynak alanı, bütçeye artı etki</td></tr>
+<tr><td>Gider</td><td>Sınıf</td><td>model</td><td>Ödeme yöntemi alanı, bütçeye eksi etki</td></tr>
+<tr><td>SabitGider</td><td>Sınıf</td><td>model</td><td>Gider'den türer, ödeme günü alanı ekler</td></tr>
+<tr><td>Kategori</td><td>Sınıf</td><td>model</td><td>Kategori adı ve türü (GELIR veya GIDER)</td></tr>
+<tr><td>ButceHesabi</td><td>Sınıf</td><td>model</td><td>Hesap sahibi, başlangıç bakiyesi, aylık limit</td></tr>
+<tr><td>Raporlanabilir</td><td>Arayüz</td><td>model</td><td>raporSatiri() metodunu tanımlar</td></tr>
+<tr><td>GecersizTutarException</td><td>İstisna</td><td>exception</td><td>Sıfır veya eksi tutar hatası</td></tr>
+<tr><td>KayitBulunamadiException</td><td>İstisna</td><td>exception</td><td>Silinecek kayıt bulunamadı hatası</td></tr>
+<tr><td>ButceService</td><td>Sınıf</td><td>service</td><td>Hesaplama, koleksiyonlar, raporlar, dosya okuma ve yazma</td></tr>
+<tr><td>Main</td><td>Sınıf</td><td>app</td><td>Menü, kullanıcı girdisi, hata mesajı, örnek veriler</td></tr>
 </table>
-<p class="altbilgi-not">UML sınıf diyagramı, alanların ve metotların erişim belirleyicileriyle birlikte
-ekte ve ayrı dosyada verilmiştir.</p>
-<h2>2.1 Tasarım gerekçeleri</h2>
-<p><b>Neden soyut üst sınıf.</b> Gelir ve gider aynı alanların çoğunu paylaşır, ama tek başına bir
-"işlem" nesnesi anlam taşımaz. Bir kaydın bütçeye artı mı eksi mi etki ettiğini ancak alt sınıf bilir.
-Bu yüzden <code>Islem</code> soyuttur ve <code>butceEtkisi()</code> gövdesiz bırakılmıştır.</p>
-<p><b>Neden ayrı servis sınıfı.</b> Yönerge, iş mantığını tek sınıfta toplayan projelere tasarım puanı
-vermiyor. Bu nedenle toplama, sayma ve limit kontrolü <code>ButceService</code> içinde, menü ve veri
-okuma <code>Main</code> içinde tutuldu. Ana sınıfta tek satır hesap yoktur.</p>
-<p><b>Neden static sayaç.</b> Her kaydın numarası kendi kendine oluşsun istedim. Numarayı dışarıda
-tutan ikinci bir liste yerine sınıfın kendi sayacı kullanıldı. Böylece kayıt nereden eklenirse eklensin
-numara çakışmaz.</p>
-<p><b>Neden SabitGider ayrı sınıf.</b> Kira ve fatura her ay tekrarlar, market harcaması tekrarlamaz.
-Tekrarlayan giderin ödeme günü vardır. Bu ayrımı alan olarak tutmak yerine kalıtımla yapmak, ileride
-otomatik tahakkuk özelliği eklendiğinde işi kolaylaştıracak.</p>
+<h2>2.3 Kaynak dosyaları</h2>
+<p>Aşağıdaki tablo, her kaynak dosyanın satır sayısını ve görevini gösterir. Toplam 877 satırın
+668'ü çalışan koddur, 101'i açıklama ve Javadoc, 108'i boş satırdır. En uzun iki dosya ButceService
+(270 satır) ve Main (194 satır) sınıflarıdır.</p>
+""")
+    p.append(kod_tablosu())
+    p.append("""
+<h2>2.4 Sınıflar arası ilişkiler</h2>
+<p>Gelir ve Gider Islem'den türer, SabitGider ise Gider'den türer. Islem soyut olduğu için
+doğrudan nesnesi üretilemez, ancak ArrayList&lt;Islem&gt; içinde üç alt sınıf birlikte tutulur.
+Islem, Raporlanabilir ve Comparable&lt;Islem&gt; arayüzlerini uygular. ButceService bir ButceHesabi
+ve bir ArrayList&lt;Islem&gt; tutar, kategorileri HashMap&lt;String, Kategori&gt; içinde saklar.
+Main yalnızca ButceService'i kullanır. Ayrıntılı diyagram raporun sonundaki Ek A sayfasında,
+ayrıca UML.png dosyasında ve sunumun 3. slaytındadır.</p>
+""")
 
-<h2>2.2 Paket yapısı</h2>
+    # ------------------------------------------------------------------ 3
+    p.append("""
+<h1>3. Nesne Yönelimli Programlama İlkeleri</h1>
+<h2>3.1 Yönerge gereksinimleri eşleştirmesi</h2>
 <table>
-<tr><th style="width:30mm">Paket</th><th style="width:52mm">Sınıflar</th><th>Görevi</th></tr>
-<tr><td>model</td><td>Islem, Gelir, Gider, SabitGider, Kategori, ButceHesabi</td><td>Veriyi ve doğrulamayı
-tutar. Ekrana yazma biçimi toString içinde.</td></tr>
-<tr><td>service</td><td>ButceService</td><td>İş mantığının tamamı. Toplama, sayma, arama, limit
-kontrolü.</td></tr>
-<tr><td>app</td><td>Main</td><td>Menü, kullanıcıdan veri okuma, program döngüsü.</td></tr>
+<tr><th>Gereksinim</th><th>Nerede</th><th>Kanıt</th></tr>
+<tr><td>En az 6 sınıf, private alanlar, doğrulamalı setter</td><td>11 dosya (10 sınıf, 1 arayüz)</td><td>Tüm alanlar private. setAciklama, setAd, setTutar, setTarih ve setTip hatalı değeri reddeder</td></tr>
+<tr><td>static alan ve static metot</td><td>Islem, ButceService</td><td>Islem.sayac numara üretir, Islem.paraYaz tutarı biçimler, ButceService.DOSYA yolu tutar</td></tr>
+<tr><td>Kalıtım, super, override, toString</td><td>Gelir, Gider, SabitGider</td><td>Kurucular super(...) çağırır. butceEtkisi, tip ve toString override edilir</td></tr>
+<tr><td>Soyut sınıf, soyut metot, üst tipten liste</td><td>Islem, ButceService.islemler</td><td>butceEtkisi ve tip soyuttur. ArrayList&lt;Islem&gt; üç alt sınıfı birlikte tutar</td></tr>
+<tr><td>Arayüz, Comparable ve Comparator</td><td>Raporlanabilir, Comparable&lt;Islem&gt;, Comparator</td><td>aylikRapor arayüzü kullanır, sirala Comparable ve Comparator ile sıralar</td></tr>
+<tr><td>Özel istisna ve try-catch</td><td>exception paketi, Main</td><td>setTutar ve islemSil istisna fırlatır, Main yakalayıp mesaj yazar</td></tr>
+<tr><td>ArrayList ve HashMap</td><td>ButceService</td><td>islemler ArrayList, kategoriler HashMap. Kategori araması anahtarla yapılır</td></tr>
+<tr><td>Dosya işlemleri, dosya yoksa çökmez</td><td>ButceService.yukle, kaydet, Islem.dosyaSatiri</td><td>Dosya yoksa yukle false döner, Main örnek verileri yükler. Kayıt numarası dosyada saklanır, bozuk satır atlanır</td></tr>
+<tr><td>Lambda ve en az 2 Stream işlemi</td><td>ButceService</td><td>toplamGelir, toplamGider, aylikGider, sonAy, tipAnalizi, sirala, kategoriOzeti, aylikRapor</td></tr>
+<tr><td>Ek puan: JUnit birim testleri</td><td>test/ButceServiceTest.java</td><td>15 JUnit testi model ve servis kurallarını doğrular</td></tr>
 </table>
-
-<img src="file:///{UML.as_posix()}" style="width:100%; border:0.75pt solid #ccc">
-
-<h2>2.3 Kod dosyaları ve görevleri</h2>
-<p>Raporun bundan sonraki bölümleri aşağıdaki dosyaları anlatır. Satır sayıları kaynak
-koddan okunur, elle yazılmamıştır.</p>
-<table>
-<tr><th style="width:44mm">Dosya</th><th style="width:16mm">Satır</th><th>Görevi</th></tr>
-{kod_tablo}
-</table>
-
-<h1>3. NYP İlkelerinin Uygulanması</h1>
-<p>Aşağıdaki tablo, yönergenin üçüncü bölümündeki sekiz gereksinimi kodda hangi sınıfın karşıladığıyla
-birlikte gösterir. Ara teslimde sekiz gereksinimden üçü karşılanmış, biri kısmen karşılanmış
-durumdadır. Kalan dördü, derste ilgili konu işlendikten sonra eklenecektir. Bu tablo, yönergenin
-beşinci bölümünde istenen <b>gereksinim eşleştirme tablosudur</b>.</p>
-<table>
-<tr><th style="width:40mm">Gereksinim</th><th style="width:40mm">Sınıf / Dosya</th><th>Açıklama</th><th style="width:16mm">Durum</th></tr>
-<tr><td>Sınıflar ve kapsülleme</td><td>model/*.java</td><td>Sekiz sınıfın bütün alanları private. Erişim
-getter ve setter ile. İki sınıfta static sayaç alanı, üç static metot var.</td><td>Karşılandı</td></tr>
-<tr><td>Kalıtım</td><td>model/Gelir.java, Gider.java, SabitGider.java</td><td>Islem üst sınıf, Gelir ve
-Gider ondan türer, SabitGider Gider'den türer. Üç seviye hiyerarşi. super(...) ile ortak alanlar üst
-sınıftan doldurulur, toString ve tip metotları ezilir.</td><td>Karşılandı</td></tr>
-<tr><td>Soyut sınıf ve çok biçimlilik</td><td>model/Islem.java, service/ButceService.java</td><td>Islem
-soyut, butceEtkisi() ve tip() soyut metot. Service içindeki Islem[] dizisinde Gelir, Gider ve SabitGider
-birlikte tutulur, çağrı nesnenin gerçek türüne gider.</td><td>Karşılandı</td></tr>
-<tr><td>Koleksiyonlar</td><td>service/ButceService.java</td><td>Şu an sabit boyutlu dizi kullanılıyor.
-ArrayList ve HashMap geçişi planlandı.</td><td>Kısmen</td></tr>
-<tr><td>Arayüz ve sıralama</td><td>—</td><td>Raporlanabilir arayüzü ve Comparable, hafta 9 konusu
-olduğu için sonraki sürümde.</td><td>Bekliyor</td></tr>
-<tr><td>İstisna yönetimi</td><td>—</td><td>Özel istisna sınıfı hafta 10 konusu. Şu an doğrulama kontrol
-ile yapılıyor, program hatalı girişte çökmüyor.</td><td>Bekliyor</td></tr>
-<tr><td>Dosya işlemleri</td><td>—</td><td>Hafta 13 konusu.</td><td>Bekliyor</td></tr>
-<tr><td>Lambda ve Stream</td><td>—</td><td>Hafta 15 konusu.</td><td>Bekliyor</td></tr>
-</table>
-
-<h2>3.1 Çok biçimliliğin kodda görünüşü</h2>
-<p>Üst sınıf türünden dizi kullanıldığı için aynı metot çağrısı üç farklı davranış üretir. Gelir sınıfı
-tutarı olduğu gibi döndürür, gider sınıfı eksi işaretle döndürür. Böylece toplam hesaplayan metot hangi
-kaydın gelir hangisinin gider olduğunu bilmek zorunda kalmaz.</p>
-<pre>public abstract class Islem {{          // model/Islem.java
+<h2>3.2 Kapsülleme ve doğrulamalı setter</h2>
+<p>Islem sınıfındaki tüm alanlar private'tır. Kurucu, değerleri doğrudan atamak yerine setter
+metotlarını çağırır. Böylece her kayıt aynı doğrulamadan geçer. Tutar sıfır, eksi, NaN veya sonsuz olamaz,
+açıklama boş olamaz, tarih gg.aa.yyyy biçiminde ve takvimde geçerli olmalıdır. Numara üreten
+static sayaç, bütün doğrulamalar tamamlanıp kayıt başarıyla eklenince getId çağrılarak artar. Hatalı girişte ve bozuk dosya satırında numara tüketilmez. Kayıt numarası dosyaya yazılır; açılışta en büyük geçerli numara okunur ve sayaç oradan devam eder. Sayaç sınırına ulaşılırsa yeni kayıt reddedilir, negatif numara üretilmez. Setter'lar
+final olduğu için alt sınıflar doğrulamayı değiştiremez. Tarih LocalDate olarak saklanır.</p>
+""")
+    p.append(kod("""
+public abstract class Islem implements Comparable<Islem>, Raporlanabilir {
     private static int sayac = 0;
     private int id;
+    private String aciklama;
     private double tutar;
-    ...
-    public abstract double butceEtkisi();   // gövdesi yok
-    public abstract String tip();
-}}
-
-public class Gelir extends Islem {{      // model/Gelir.java
+    public int getId() {
+        if (id == 0) {
+            if (sayac == Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("kayit numarasi siniri asildi.");
+            }
+            id = ++sayac;
+        } else if (id > sayac) {
+            sayac = id;
+        }
+        return id;
+    }
+    public final void setTutar(double tutar) throws GecersizTutarException {
+        if (!(tutar > 0) || !Double.isFinite(tutar)) {
+            throw new GecersizTutarException("tutar sifir veya eksi olamaz.");
+        }
+        this.tutar = tutar;
+    }
+}
+"""))
+    p.append("""
+<p>Kategori sınıfı adın boş olmasını engeller, türü yalnızca GELIR veya GIDER kabul eder,
+farklı değerde istisna fırlatır. Aşağıda setTip ve limitAsildiMi görülür. ButceHesabi kurucusu da
+boş ad, boş numara, negatif bakiye ve sıfır limiti reddeder.</p>
+""")
+    p.append(kod("""
+    public final void setTip(String tip) {
+        if (tip == null) {
+            throw new IllegalArgumentException("kategori tipi GELIR veya GIDER olmali.");
+        }
+        String buyuk = tip.trim().toUpperCase(Locale.ROOT);
+        if (!buyuk.equals("GELIR") && !buyuk.equals("GIDER")) {
+            throw new IllegalArgumentException("kategori tipi GELIR veya GIDER olmali.");
+        }
+        this.tip = buyuk;
+    }
+"""))
+    p.append("""
+<h2>3.3 Kalıtım, soyut sınıf ve çok biçimlilik</h2>
+<p>Islem iki soyut metot tanımlar: butceEtkisi ve tip. Gelir, Gider ve SabitGider bu metotları
+kendi davranışlarına göre doldurur. Gelir tutarı artı, Gider eksi olarak döndürür. SabitGider
+Gider'den türer ve yalnızca tip ile toString davranışını değiştirir. Gider sınıfı Gelir ile aynı
+yapıdadır, farkı odeme alanı ve eksi etkisidir. ButceService listesi
+ArrayList&lt;Islem&gt; tipindedir, bu yüzden toplamlar ve raporlar tek bir döngüyle bütün türler
+üzerinde çalışır. Aşağıdaki kodda alt sınıfların kurucuları super ile ortak alanları üst sınıfa
+devreder. Gelir kaynak, Gider ödeme yöntemi boş olamaz. SabitGider ödeme gününü tarihten
+alır, günün 1-31 arasında ve tarihteki günle aynı olduğunu doğrular. Her sınıf dosya satırını
+kendi ekAlan metoduyla tamamlar; böylece kaydet sırasında instanceof zinciri gerekmez.</p>
+""")
+    p.append(kod("""
+public class Gelir extends Islem {
+    private String kaynak;
+    public Gelir(String aciklama, double tutar, String tarih, Kategori kategori, String kaynak, int id)
+            throws GecersizTutarException {
+        super(aciklama, tutar, tarih, kategori, id);
+        if (kaynak == null || kaynak.trim().isEmpty()) {
+            throw new IllegalArgumentException("kaynak bos olamaz.");
+        }
+        this.kaynak = kaynak.trim();
+    }
+    @Override public double butceEtkisi() { return getTutar(); }
+    @Override public String tip() { return "Gelir"; }
+}
+public class SabitGider extends Gider {
+    @Override public String tip() { return "Sabit Gider"; }
+}
+"""))
+    p.append("""
+<p>Tür analizi, nesnelerin gerçek sınıfına instanceof ile bakar. SabitGider aynı zamanda bir Gider
+olduğu için önce SabitGider sayılır, Gider sayımında SabitGider dışarıda bırakılır.</p>
+""")
+    p.append(kod("""
+    public void tipAnalizi() {
+        long gelir = islemler.stream().filter(i -> i instanceof Gelir).count();
+        long sabit = islemler.stream().filter(i -> i instanceof SabitGider).count();
+        long gider = islemler.stream().filter(i -> i instanceof Gider && !(i instanceof SabitGider)).count();
+        System.out.println("Gelir: " + gelir + " | Gider: " + gider
+                + " | Sabit gider: " + sabit + " | Toplam: " + islemler.size());
+    }
+"""))
+    p.append("""
+<h2>3.4 Arayüz ve sıralama</h2>
+<p>Raporlanabilir arayüzü raporSatiri() metodunu tanımlar. Islem bu metodu gerçekleştirir, aylık
+rapor ise listeyi doğrudan arayüz metoduyla satırlara çevirir. Islem ayrıca Comparable&lt;Islem&gt;
+arayüzünü uygular ve compareTo tarihe göre sıralar. Tarihler LocalDate olarak karşılaştırılır,
+aynı tarihte numara sıralamayı belirler. Tutara göre sıralama ise Comparator ile yapılır.</p>
+""")
+    p.append(kod("""
+public interface Raporlanabilir {
+    String raporSatiri();
+}
     @Override
-    public double butceEtkisi() {{ return getTutar(); }}   // artı
-}}
-
-public class Gider extends Islem {{      // model/Gider.java
-    @Override
-    public double butceEtkisi() {{ return -getTutar(); }}  // eksi
-}}</pre>
-<p>Servis sınıfı bu çağrıyı tek satırda yapar. Nesnenin gerçek türü çalışma anında belirlenir, kod
-değişmez.</p>
-<pre>for (int i = 0; i &lt; islemSayisi; i++) {{
-    if (islemler[i].butceEtkisi() &gt; 0) {{      // hangi alt sınıfsa o çalışır
-        toplam = toplam + islemler[i].butceEtkisi();
-    }}
-}}</pre>
-
-<h2>3.2 Kapsülleme ve doğrulama</h2>
-<p>Bütün alanlar private. Geçersiz değer setter içinde reddediliyor ve eski değer korunuyor. Böylece
-nesne hiçbir zaman tutarsız duruma geçmiyor. Aşağıdaki örnekte sıfır ve eksi tutar kabul edilmiyor.
-Menüden girilen kayıtta ayrıca kaynak ve ödeme yönteminin boş olmaması, seçilen kategorinin
-işlem türüyle uyuşması (gelire yalnız GELIR kategorisi) ve tarihin gg.aa.yyyy biçiminde
-gerçek bir takvim günü olması denetleniyor. Tarih denetimi java.time.LocalDate ve
-ResolverStyle.STRICT ile yapılıyor, 31.02.2026 gibi günler reddediliyor.</p>
-<pre>public void setTutar(double tutar) {{
-    if (tutar &lt;= 0) {{
-        System.out.println("Uyari: tutar sifir veya eksi olamaz, eski deger korundu.");
-        return;
-    }}
-    this.tutar = tutar;
-}}</pre>
-<p>Kurucu da aynı setter'ı çağırıyor. Böylece doğrulama tek yerde kalıyor, kurucuya ayrıca kontrol
-yazmak gerekmiyor. Bunun bedeli, Java'nın "this-escape" bilgi uyarısıdır. Uyarı derlemeyi durdurmuyor,
-bilinçli olarak kabul edildi.</p>
-
-<h2>3.3 Kalıtım zinciri ve super çağrısı</h2>
-<p>Kalıtım üç seviyedir. SabitGider, Gider'in bütün alanlarını devralır, üzerine ödeme gününü ekler.
-Üst sınıfın kurucusu super ile çağrılır, ortak alanlar tek yerde doldurulur.</p>
-<pre>public class SabitGider extends Gider {{
-    private int odemeGunu;
-
-    public SabitGider(String aciklama, double tutar, String tarih, Kategori kategori,
-                      String odemeYontemi, int odemeGunu) {{
-        super(aciklama, tutar, tarih, kategori, odemeYontemi, true);
-        setOdemeGunu(odemeGunu);
-    }}
-
-    @Override
-    public String tip() {{ return "Sabit Gider"; }}   // ust sinifin etiketi degisiyor
-}}</pre>
-
-<h2>3.4 Tür analizinde instanceof sırası</h2>
-<p>Tür analizi <code>instanceof</code> ile yapılıyor. SabitGider aynı zamanda bir Gider olduğu için en
-alt sınıf önce kontrol ediliyor. Sıra tersine çevrilirse bütün sabit giderler gider sayılır ve sayım
-yanlış çıkar. Bu hata geliştirme sırasında yaşandı ve düzeltildi.</p>
-
-<h1>4. İstisna Yönetimi Stratejisi</h1>
-<p>Özel istisna sınıfı hafta 10 konusu olduğu için bu sürümde henüz kullanılmıyor. Buna karşın program
-hatalı girişte çökmüyor. Doğrulama iki katmanda yapılıyor. Birinci katman setter metotları, ikinci
-katman kullanıcıdan veri okuyan menü metotları.</p>
+    public int compareTo(Islem diger) {
+        int sonuc = tarih.compareTo(diger.tarih);
+        if (sonuc != 0) return sonuc;
+        return Integer.compare(id, diger.id);
+    }
+    public ArrayList<Islem> sirala(boolean tutaraGore) {
+        if (tutaraGore) {
+            return islemler.stream().sorted(Comparator.comparingDouble(Islem::getTutar).reversed())
+                    .collect(Collectors.toCollection(ArrayList::new));
+        }
+        return islemler.stream().sorted().collect(Collectors.toCollection(ArrayList::new));
+    }
+"""))
+    p.append("""
+<h2>3.5 Özel istisnalar</h2>
+<p>İki özel istisna sınıfı Exception'dan türer ve yalnızca mesaj taşır. GecersizTutarException
+setTutar tarafından, KayitBulunamadiException islemSil tarafından fırlatılır. Silme işlemi
+listede eşleşen kaydı bulursa siler ve döner, bulamazsa istisna fırlatır.</p>
+""")
+    p.append(kod("""
+public class GecersizTutarException extends Exception {
+    public GecersizTutarException(String mesaj) {
+        super(mesaj);
+    }
+}
+    public void islemSil(int id) throws KayitBulunamadiException {
+        for (Islem i : islemler) {
+            if (i.getId() == id) {
+                islemler.remove(i);
+                return;
+            }
+        }
+        throw new KayitBulunamadiException("kayit bulunamadi: #" + id);
+    }
+"""))
+    p.append("""
+<h2>3.6 Koleksiyonlar</h2>
+<p>İşlemler ArrayList&lt;Islem&gt; içinde ekleme sırasıyla tutulur. Kategoriler ise
+HashMap&lt;String, Kategori&gt; içinde saklanır. anahtar metodu adın başındaki ve sonundaki
+boşlukları atar, Türkçe büyük İ ve küçük ı harflerini i'ye çevirir, sonra Locale.ROOT ile küçük
+harfe çevirir. Böylece KIRA, KİRA ve kıra aynı anahtarı üretir ve arama bulur. islemEkle,
+kaydın türü ile kategorisinin tipinin uyumunu burada denetler.</p>
+""")
+    p.append(kod("""
+    private ArrayList<Islem> islemler = new ArrayList<>();
+    private HashMap<String, Kategori> kategoriler = new HashMap<>();
+    private String anahtar(String ad) {
+        return ad.trim().replace('\u0130', 'i').replace('\u0131', 'i').toLowerCase(Locale.ROOT);
+    }
+    public Kategori kategoriBul(String ad) {
+        return ad == null ? null : kategoriler.get(anahtar(ad));
+    }
+    public void islemEkle(Islem i) {
+        String beklenenTip = i instanceof Gelir ? "GELIR" : "GIDER";
+        if (!i.getKategori().getTip().equals(beklenenTip)) {
+            throw new IllegalArgumentException("kategori turu islem turune uygun degil.");
+        }
+        islemler.add(i);
+    }
+"""))
+    p.append("""
+<h2>3.7 Dosya işlemleri</h2>
+<p>Dosya yolu ButceService içinde static sabit olarak tutulur. yukle metodu dosya yoksa false
+döner, böylece program çökmez. Dosya varsa satırlar okunur ve ilk satırdaki UTF-8 BOM işareti
+atılır. Önce bütün K satırları, sonra bütün I satırları işlenir, böylece kategori satırı kayıttan
+sonra gelse de kayıt yüklenir. Her satır ayrı bir try-catch içinde işlenir; bozuk satır atlanır
+ve sayılır, kullanıcıya toplam sayı uyarı olarak yazılır. I satırları islemSatiriOlustur yardımcı
+metoduyla türüne göre Gelir, Gider veya SabitGider nesnesine çevrilir. Satırdaki id okunur ve
+kayıt numarası korunur, sayaç en büyük numaraya ayarlanır. Tanınmayan türdeki, kategorisi
+bulunmayan veya kategori türü uymayan satırlar da atlanır. kaydet metodu kategorileri K,
+işlemleri I satırı olarak yazar; her kayıt kendi dosyaSatiri metodunu üretir. Açıklama, kaynak
+ve ödeme yöntemindeki dikey çizgi temizle ile boşluğa çevrilir, çünkü çizgi alan ayırıcıdır.</p>
+""")
+    p.append(kod("""
+    public boolean yukle() {
+        atlananSatir = 0;
+        if (!Files.exists(Path.of(DOSYA))) return false;
+        try {
+            ArrayList<String> satirlar = new ArrayList<>(Files.readAllLines(Path.of(DOSYA)));
+            for (String satir : satirlar) {
+                if (satir.isBlank()) continue;
+                try {
+                    String[] parca = satir.split("\\|", -1);
+                    if (parca[0].equals("K")) kategoriEkle(new Kategori(parca[1], parca[2]));
+                } catch (Exception bozukSatir) {
+                    atlananSatir++;
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Uyari: dosya okunamadi.");
+        }
+        return true;
+    }
+"""))
+    p.append("""
+<h2>3.8 Lambda ve Stream işlemleri</h2>
+<p>Toplamlar, aylık gider, son ay, tür analizi, sıralama ve raporlar Stream API ile yazıldı.
+Aşağıdaki tablo kullanılan işlemleri gösterir. Metotların tamamı ButceService içindedir.</p>
 <table>
-<tr><th style="width:46mm">Öngörülen hata</th><th style="width:34mm">Nerede yakalanıyor</th><th>Kullanıcıya mesaj</th></tr>
-<tr><td>Tutar alanına harf yazılması</td><td>Main.metindenSayi</td><td>"Hata: tutar sifirdan buyuk bir sayi olmali. Kayit eklenmedi."</td></tr>
-<tr><td>Sıfır veya eksi tutar</td><td>Islem.setTutar</td><td>"Uyari: tutar sifir veya eksi olamaz, eski deger korundu."</td></tr>
-<tr><td>Listede olmayan kategori</td><td>ButceService.kategoriBul</td><td>"Hata: boyle bir kategori yok. Kayit eklenmedi."</td></tr>
-<tr><td>Boş açıklama</td><td>Main.gelirEkle, Main.giderEkle ve Islem.setAciklama</td><td>"Hata: aciklama bos olamaz. Kayit eklenmedi."</td></tr>
-<tr><td>Boş kaynak (gelir) veya boş ödeme yöntemi (gider)</td><td>Main.gelirEkle, Main.giderEkle</td>
-    <td>"Hata: kaynak bos olamaz." / "Hata: odeme yontemi bos olamaz."</td></tr>
-<tr><td>Gelire gider kategorisi, gidere gelir kategorisi seçilmesi</td><td>Main.gelirEkle, Main.giderEkle</td>
-    <td>"Hata: Kira bir gider kategorisi, gelire eklenemez."</td></tr>
-<tr><td>Geçersiz tarih (abc, 31.02.2026)</td><td>Islem.gecerliTarih, Islem.setTarih</td>
-    <td>"Hata: tarih gg.aa.yyyy biciminde olmali."</td></tr>
-<tr><td>Geçersiz kategori tipi</td><td>Kategori.setTip</td>
-    <td>"Uyari: kategori tipi GELIR veya GIDER olmali."</td></tr>
-<tr><td>1 ile 31 dışında ödeme günü</td><td>SabitGider.setOdemeGunu</td><td>"Uyari: odeme gunu 1 ile 31 arasinda olmali, eski deger korundu."</td></tr>
-<tr><td>Menüde olmayan seçim</td><td>Main döngüsü</td><td>"Gecersiz secim. Menudeki bir numarayi girin."</td></tr>
+<tr><th>Metot</th><th>Stream işlemleri</th><th>Sonuç</th></tr>
+<tr><td>toplamGelir</td><td>filter, mapToDouble, sum</td><td>Artı etkili kayıtların toplamı</td></tr>
+<tr><td>toplamGider</td><td>filter, mapToDouble, sum</td><td>Eksi etkili kayıtların toplamı (düz sayı)</td></tr>
+<tr><td>sonAy</td><td>map, max, orElse</td><td>Kayıtlardaki en son ay (MM.yyyy)</td></tr>
+<tr><td>aylikGider</td><td>filter, mapToDouble, sum</td><td>Seçilen ayın gider toplamı</td></tr>
+<tr><td>tipAnalizi</td><td>filter, count</td><td>Gelir, gider, sabit gider sayıları</td></tr>
+<tr><td>sirala</td><td>sorted, collect</td><td>Tarihe veya tutara göre yeni liste</td></tr>
+<tr><td>kategoriOzeti</td><td>collect, groupingBy, summingDouble</td><td>Kategori adına göre toplam tutar</td></tr>
+<tr><td>aylikRapor</td><td>filter, sorted, map, collect</td><td>Ayın rapor satırları</td></tr>
 </table>
-<p>Hafta 10'dan sonra bu kontroller <code>GecersizTutarException</code> sınıfıyla birlikte try-catch
-bloklarına taşınacak. Amaç kontrolü kaybetmek değil, hatayı çağıran katmana taşıyabilmek.</p>
+""")
+    p.append(kod("""
+    public double toplamGelir() {
+        return islemler.stream().filter(i -> i.butceEtkisi() > 0)
+                .mapToDouble(Islem::butceEtkisi).sum();
+    }
+    public double toplamGider() {
+        return islemler.stream().filter(i -> i.butceEtkisi() < 0)
+                .mapToDouble(i -> -i.butceEtkisi()).sum();
+    }
+    public String sonAy() {
+        YearMonth enSon = islemler.stream().map(i -> i.ayDegeri())
+                .max(Comparator.naturalOrder()).orElse(VARSAYILAN_AY);
+        return enSon.format(AY_BICIM);
+    }
+"""))
 
-<h2>4.1 Hatanın kullanıcıya ulaşma biçimi</h2>
-<p>Doğrulama iki katmanda olduğu için kullanıcı hatayı her zaman görüyor. Menü katmanı, kullanıcıdan
-aldığı metni sayıya çeviremediğinde kaydı hiç oluşturmuyor ve tek satır açıklama yazıp menüye dönüyor.
-Model katmanı ise nesne kurulurken geçersiz değeri reddediyor. İki katmanın mesaj dili aynı, kısa ve
-anlaşılır tutuldu, teknik terim kullanılmadı.</p>
-<p>Bu yaklaşımın sınırı şudur. Hata mesajı ekrana yazılıyor ama çağıran koda bildirilmiyor, yani
-program akışı kesilmiyor. Örneğin kurucuya geçersiz tutar verilirse nesne oluşur ama tutarı sıfır
-kalır. Hafta 10'da bu davranış istisna ile değişecek, nesne hiç oluşmayacak. Bu, mevcut sürümün
-bilinen ve belgelenmiş eksiğidir.</p>
-
-<h1>5. Dosya Yapısı</h1>
-<p>Verilerin kalıcılığı hafta 13'te dosya işlemleriyle sağlanacak. Biçim şimdiden sabitlendi, satır
-başına bir kayıt, alanlar noktalı virgülle ayrılıyor. İlk alan kaydın türünü söyler, okurken bu alana
-bakılıp doğru sınıf üretilir. Böylece çok biçimlilik dosyadan okuma sırasında da kullanılır.</p>
-<pre>GELIR;1;32000.00;01.11.2026;Maas;Proje geliri;Serbest
-SABIT;3;12500.00;05.11.2026;Kira;Ev kirasi;Havale;5
-GIDER;5;2450.00;12.11.2026;Market;Market alisverisi;Kredi karti</pre>
-
-<h2>5.1 Dosya biçiminin alanları</h2>
+    # ------------------------------------------------------------------ 4
+    p.append("""
+<h1>4. İstisna Yönetimi</h1>
+<p>Programda hatalı girişler ve olmayan kayıtlar istisna ile yönetilir. Özel istisnalar model ve
+service katmanında fırlatılır, Main sınıfı bunları yakalayıp kullanıcıya kısa bir mesaj yazar.
+Hiçbir hata programı sonlandırmaz, kayıt eklenmez veya silinmez.</p>
 <table>
-<tr><th style="width:20mm">Sıra</th><th style="width:30mm">Alan</th><th>Örnek ve açıklama</th></tr>
-<tr><td>1</td><td>Tür</td><td>GELIR, GIDER veya SABIT. Okurken hangi sınıfın üretileceğini belirler.</td></tr>
-<tr><td>2</td><td>Numara</td><td>Kaydın kimliği, listede görünen numara.</td></tr>
-<tr><td>3</td><td>Tutar</td><td>Nokta ayırıcılı, iki ondalık basamak.</td></tr>
-<tr><td>4</td><td>Tarih</td><td>gg.aa.yyyy biçiminde metin.</td></tr>
-<tr><td>5</td><td>Kategori</td><td>Kategori adı. Açılışta kategori listesi önce okunur.</td></tr>
-<tr><td>6</td><td>Açıklama</td><td>Serbest metin.</td></tr>
-<tr><td>7</td><td>Türe özgü alan</td><td>Gelirde kaynak, giderde ödeme yöntemi, sabit giderde ayrıca
-ödeme günü.</td></tr>
+<tr><th>Durum</th><th>Fırlatan</th><th>Yakalayan</th><th>Mesaj</th></tr>
+<tr><td>Tutar sıfır veya eksi</td><td>Islem.setTutar</td><td>Main.ekle</td><td>Hata: tutar sifir veya eksi olamaz. Kayit eklenmedi.</td></tr>
+<tr><td>Tutar sayı değil</td><td>Main.tutarCoz (NumberFormatException)</td><td>Main.ekle</td><td>Hata: tutar sayi olmali. Kayit eklenmedi.</td></tr>
+<tr><td>Tarih biçimi veya takvim hatası</td><td>Islem.setTarih</td><td>Main.ekle</td><td>Hata: tarih gg.aa.yyyy biciminde olmali. Kayit eklenmedi.</td></tr>
+<tr><td>Açıklama boş</td><td>Islem.setAciklama</td><td>Main.ekle</td><td>Hata: aciklama bos olamaz. Kayit eklenmedi.</td></tr>
+<tr><td>Kategori bulunamadı</td><td>Main.ekle</td><td>Main.ekle</td><td>Hata: kategori bulunamadi. Kayit eklenmedi.</td></tr>
+<tr><td>Kategori türü işlem türüne uymuyor</td><td>ButceService.islemEkle</td><td>Main.ekle</td><td>Hata: kategori turu islem turune uygun degil. Kayit eklenmedi.</td></tr>
+<tr><td>Silinecek kayıt yok</td><td>ButceService.islemSil</td><td>Main.main</td><td>Hata: kayit bulunamadi: #99</td></tr>
+<tr><td>Numara sayı değil</td><td>Integer.parseInt</td><td>Main.main</td><td>Hata: sayi girin.</td></tr>
+<tr><td>Dosya okunamaz veya yazılamaz</td><td>Files işlemleri</td><td>ButceService.yukle, kaydet</td><td>Uyari: dosya okunamadi. / Uyari: dosyaya yazilamadi.</td></tr>
+<tr><td>Kaynak veya ödeme boş</td><td>Gelir, Gider kurucusu</td><td>Main.ekle</td><td>Hata: kaynak bos olamaz. / Hata: odeme yontemi bos olamaz. Kayit eklenmedi.</td></tr>
+<tr><td>Kategori adı veya tipi geçersiz</td><td>Kategori.setAd, setTip</td><td>ButceService.yukle</td><td>Bozuk satır atlanır, atlanan satır sayısı uyarıyla yazılır.</td></tr>
+<tr><td>Ödeme günü 1-31 dışında veya tarihle uyuşmuyor</td><td>SabitGider kurucusu</td><td>ButceService.yukle</td><td>Bozuk satır atlanır.</td></tr>
+<tr><td>Ay biçimi geçersiz (13.2026)</td><td>ButceService.ayCoz</td><td>Main.main</td><td>Hata: ay MM.yyyy biciminde olmali.</td></tr>
+<tr><td>Dosyada bozuk veya türü uyumsuz satır</td><td>ButceService.yukle</td><td>Main.main</td><td>Uyari: N satir okunamadi, atlandi.</td></tr>
 </table>
-<p>Okuma sırasında satır noktalı virgülle ayrılıp tür alanına bakılacak. Tür GELIR ise Gelir
-nesnesi, SABIT ise SabitGider nesnesi üretilecek. Böylece çok biçimlilik yalnızca bellekte değil,
-dosyadan geri yüklemede de kullanılmış olacak.</p>
+<p>Main döngüsünde menü seçimine göre çalışan switch bloğu tek bir try içindedir. NumberFormatException,
+KayitBulunamadiException ve IllegalArgumentException burada yakalanır. Ekleme işlemi kendi
+try-catch bloğuna sahiptir, çünkü tutar, tarih, kategori ve tür hataları kayıt eklenmeden orada
+sonlanır. tutarCoz virgülü ondalık ayırıcı sayar. Virgül yoksa ilk grubu sıfırla başlamayan nokta + üç haneli kalıp binlik ayırıcıdır. Kategori
+türü uyumunu Main değil servisteki islemEkle denetler; böylece dosyadan yüklemede de aynı kural
+geçerlidir. Sıralama alt menüsünde geçersiz seçim "Gecersiz secim." yazar. Aylık raporda ay
+MM.yyyy biçiminde değilse "Hata: ay MM.yyyy biciminde olmali." yazar; geçerli ayda kayıt yoksa
+"Bu ayda kayit yok." yazar. Dosyada hiç kategori yoksa Main örnek verileri yükler ve "Kategori
+bulunamadi, ornek veriler yuklendi." yazar.</p>
+""")
+    p.append(kod("""
+try {
+    switch (secim) {
+        case "4" -> ekle(servis, g, true);
+        case "5" -> ekle(servis, g, false);
+        case "6" -> sil(servis, g);
+        default -> System.out.println("Gecersiz secim. Menudeki bir numarayi girin.");
+    }
+} catch (NumberFormatException e) {
+    System.out.println("Hata: sayi girin.");
+} catch (KayitBulunamadiException e) {
+    System.out.println("Hata: " + e.getMessage());
+} catch (IllegalArgumentException e) {
+    System.out.println("Hata: " + e.getMessage());
+}
+"""))
+    p.append(kod("""
+} catch (NumberFormatException e) {
+    System.out.println("Hata: tutar sayi olmali. Kayit eklenmedi.");
+} catch (GecersizTutarException | IllegalArgumentException e) {
+    System.out.println("Hata: " + e.getMessage() + " Kayit eklenmedi.");
+}
+"""))
 
+    # ------------------------------------------------------------------ 5
+    p.append("""
+<h1>5. Dosya Biçimi ve Veri Saklama</h1>
+<p>Veriler data/islemler.txt dosyasında düz metin olarak tutulur. Her satır bir kayıttır, alanlar
+dikey çizgi ile ayrılır. İlk harf satırın türünü belirtir: K kategori, I işlem. Program açılışta
+dosyayı okur, çıkışta baştan yazar.</p>
+<table>
+<tr><th>Satır</th><th>Biçim</th><th>Örnek</th></tr>
+<tr><td>Kategori</td><td>K|ad|tip</td><td>K|Maas|GELIR</td></tr>
+<tr><td>Gelir</td><td>I|id|Gelir|aciklama|tutar|tarih|kategori|kaynak</td><td>I|2|Gelir|Burs|6000.0|05.11.2026|Burs|Burs</td></tr>
+<tr><td>Gider</td><td>I|id|Gider|aciklama|tutar|tarih|kategori|odeme</td><td>I|6|Gider|Java kitabi|580.0|14.11.2026|Market|Nakit</td></tr>
+<tr><td>Sabit Gider</td><td>I|id|Sabit Gider|aciklama|tutar|tarih|kategori|odeme|gun</td><td>I|3|Sabit Gider|Ev kirasi|12500.0|05.11.2026|Kira|Havale|5</td></tr>
+</table>
+<p>Dosya yoksa yukle metodu false döner ve Main beş kategori ile altı örnek kayıt yükler. Kayıt
+numarası id alanında dosyaya yazılır, açılışta geri okunur; sayaç en büyük numaradan devam eder.
+Böylece silme sonrasında numaralar kaymaz. Dosyada bir satır bozuksa yalnızca o satır atlanır,
+diğer kayıtlar yüklenir ve atlanan satır sayısı ekrana uyarı olarak yazılır. Kaydetme sırasında
+kategoriler önce, işlemler sonra yazılır. Açıklamadaki dikey çizgi boşluğa çevrilir. Tutar, nokta
+ayırıcı ile ve Locale.ROOT kullanılarak yazılır, böylece farklı bilgisayarlarda biçim değişmez.</p>
+<h3>Örnek dosya içeriği</h3>
+<pre>K|Maas|GELIR
+K|Burs|GELIR
+K|Kira|GIDER
+K|Fatura|GIDER
+K|Market|GIDER
+I|1|Gelir|Proje geliri|32000.0|01.11.2026|Maas|Serbest
+I|2|Gelir|Burs|6000.0|05.11.2026|Burs|Burs
+I|3|Sabit Gider|Ev kirasi|12500.0|05.11.2026|Kira|Havale|5
+I|4|Sabit Gider|Internet faturasi|650.0|10.11.2026|Fatura|Otomatik odeme|10
+I|5|Gider|Market alisverisi|2450.0|12.11.2026|Market|Kredi karti
+I|6|Gider|Java kitabi|580.0|14.11.2026|Market|Nakit</pre>
+""")
+
+    # ------------------------------------------------------------------ 6
+    p.append("""
 <h1>6. Ekran Görüntüleri</h1>
-<p>Aşağıdaki çıktılar programın gerçek çalışmasından alınmıştır. Menü, kayıt listesi, bütçe özeti ve tür analizi
-normal akışı, son iki görüntü hatalı giriş senaryolarını gösterir.</p>
-
-<h2>6.1 Ana menü</h2>
-<div class="ekran">{e_menu}</div>
-
-<h2>6.2 Kayıt listesi</h2>
-<div class="ekran">{e_liste}</div>
-
-<h2>6.3 Bütçe özeti</h2>
-<div class="ekran">{e_ozet}</div>
-
-<h2>6.4 Tür analizi</h2>
-<div class="ekran">{e_analiz}</div>
-
-<h2>6.5 Gelir ekleme</h2>
-<p class="girdi">Girdi: Kitap telifi / 1500,50 / 15.11.2026 / Maas / Telif</p>
-<div class="ekran">{a_ekle}</div>
-
-<h2>6.6 Gider ekleme</h2>
-<p class="girdi">Girdi: Kirtasiye / 350 / 13.11.2026 / Market / Nakit</p>
-<div class="ekran">{d_ekle}</div>
-
-<h2>6.7 Hatalı giriş, tutar sayı değil</h2>
-<p class="girdi">Girdi: tutar abc</p>
-<div class="ekran">{b_hata}</div>
-
-<h2>6.8 Hatalı giriş, olmayan kategori</h2>
-<p class="girdi">Girdi: kategori Yok</p>
-<div class="ekran">{c_hata}</div>
-<p>Her iki hatada da program kapanmıyor, kayıt eklemiyor ve menüye geri dönüyor.</p>
-
+<p>Aşağıdaki bloklar programın gerçek çalışmasından alınmıştır. Her oturum örnek veriyle başlar,
+kullanıcının yazdığı değerler istemlerin yanında görünür. Menü tek satırdır: 1 Listele, 2 Özet,
+3 Tür analizi, 4 Gelir ekle, 5 Gider ekle, 6 Sil, 7 Sırala, 8 Raporlar, 0 Çıkış. Bazı özelliklerin
+tam konsol çıktısı Ek B'de verilmiştir.</p>
+<h2>6.1 Menü ve kayıtlı işlemler</h2>
+<p>Açılışta dosyadaki altı kayıt yüklenir. Listele seçeneği her kaydı numarası, tarihi, türü,
+tutarı, kategorisi ve ek alanıyla yazar.</p>
+""")
+    p.append(ekran("e.txt", "1) Listele", "Toplam kayit", menulu=True))
+    p.append("""
+<h2>6.2 Bütçe özeti</h2>
+<p>Özet, başlangıç bakiyesini, toplam geliri, toplam gideri, net bakiyeyi ve kayıtlardaki en son
+ayın giderini aylık limitle karşılaştırır.</p>
+""")
+    p.append(ekran("e.txt", "BUTCE OZETI", "Limit durumu"))
+    p.append("""
+<h2>6.3 Tür analizi</h2>
+<p>Kayıtlar gerçek sınıflarına göre sayılır. Sabit giderler ayrı sayılır, gider sayısına eklenmez.</p>
+""")
+    p.append(ekran("e.txt", "Gelir: 2", "Gelir: 2"))
+    p.append("""
+<h2>6.4 Gelir ekleme</h2>
+<p>Kullanıcı 4 seçeneğiyle gelir ekler. Kategoriler listelenir. Tutar virgülle de yazılabilir,
+noktalı binlik ayırıcı da kabul edilir: 1.500 yazılınca 1500 TL kaydedilir. Kayıt eklenince
+numarası bildirilir.</p>
+""")
+    p.append(ek_b_ekle("Gelir ekleme (6.4)", ("a.txt", "YENI GELIR", "Kayit eklendi")))
+    p.append("""
+<h2>6.5 Gider ekleme</h2>
+<p>Gider eklemede kaynak yerine ödeme yöntemi istenir. Sonra "Sabit gider mi? (e/h)" sorusu
+gelir. h denirse Gider, e denirse SabitGider nesnesi eklenir; ödeme günü tarihten alınır. Tutarda
+1.500 gibi noktalı binlik ayırıcı da 1500 olarak okunur.</p>
+""")
+    p.append(ek_b_ekle("Gider ekleme (6.5)", ("b.txt", "YENI GIDER", "Kayit eklendi")))
+    p.append("""
+<h2>6.6 Hatalı tutar: sıfır</h2>
+<p>Sıfır tutar setTutar içinde GecersizTutarException fırlatır. Kayıt eklenmez, program çalışmaya
+devam eder.</p>
+""")
+    p.append(ekran("d.txt", "YENI GELIR", "Hata: tutar"))
+    p.append("""
+<h2>6.7 Hatalı tutar: sayı değil</h2>
+<p>Sayı olmayan tutar Double.parseDouble içinde NumberFormatException üretir ve ayrı bir mesajla
+yakalanır.</p>
+""")
+    p.append(ekran("c.txt", "YENI GELIR", "Hata: tutar"))
+    p.append("""
+<h2>6.8 Yanlış kategori türü</h2>
+<p>Gelir kaydına gider kategorisi seçilirse tür uyuşmazlığı reddedilir.</p>
+""")
+    p.append(ekran("f.txt", "YENI GELIR", "Hata: kategori"))
+    p.append("""
+<h2>6.9 Hatalı tarih</h2>
+<p>Takvimde olmayan 31.02.2026 tarihi LocalDate tarafından reddedilir.</p>
+""")
+    p.append(ekran("h.txt", "YENI GELIR", "Hata: tarih"))
+    p.append("""
+<h2>6.10 Kayıt silme</h2>
+<p>Numarası verilen kayıt bulunur ve silinir.</p>
+""")
+    p.append(ekran("k.txt", "Silinecek numara", "Kayit silindi."))
+    p.append("""
+<h2>6.11 Olmayan kaydı silme</h2>
+<p>Listede olmayan numara için KayitBulunamadiException fırlatılır ve mesajı yazılır.</p>
+""")
+    p.append(ekran("k.txt", "Silinecek numara", "Hata: kayit", 1))
+    p.append("""
+<h2>6.12 Sayı olmayan numara</h2>
+<p>Silme numarası sayı değilse NumberFormatException yakalanır.</p>
+""")
+    p.append(ekran("k.txt", "Silinecek numara", "Hata: sayi", 2))
+    p.append("""
+<h2>6.13 Tutara göre sıralama</h2>
+<p>7 seçeneğinde 2 girilirse kayıtlar tutara göre büyükten küçüğe sıralanır. Sıralama Comparator
+ile yapılır, asıl liste değişmez.</p>
+""")
+    p.append(ek_b_ekle("Tutara göre sıralama (6.13)", ("i.txt", "1) Tarih 2) Tutar: ", "#6 | 14.11.2026", 0)))
+    p.append("""
+<h2>6.14 Tarihe göre sıralama</h2>
+<p>1 girilirse kayıtlar tarihe göre eskiden yeniye sıralanır. Aynı tarihte numara sıralamayı belirler.</p>
+""")
+    p.append(ek_b_ekle("Tarihe göre sıralama (6.14)", ("i.txt", "1) Tarih 2) Tutar: ", "#6 | 14.11.2026", 1)))
+    p.append("""
+<h2>6.15 Kategori özeti</h2>
+<p>8 seçeneğinde 1 girilirse her kategorinin toplam tutarı yazılır. Toplamlar Stream ile
+groupingBy ve summingDouble kullanılarak hesaplanır.</p>
+""")
+    p.append(ek_b_ekle("Kategori özeti (6.15)", ("j.txt", "1) Kategori ozeti 2) Aylik rapor: ", "Kira:", 0)))
+    p.append("""
+<h2>6.16 Aylık rapor</h2>
+<p>8 seçeneğinde 2 girilirse ay istenir ve o aya ait kayıtlar tarih sırasıyla rapor satırı olarak
+yazılır. Rapor satırı Raporlanabilir arayüzünden gelir.</p>
+""")
+    p.append(ek_b_ekle("Aylık rapor (6.16)", ("j.txt", "1) Kategori ozeti 2) Aylik rapor: ", "Java kitabi", 1)))
+    p.append("""
+<h2>6.17 Dosya yokken açılış</h2>
+<p>Veri dosyası silinmişse program çökmez, örnek verileri yükler ve kullanıcıyı bilgilendirir.</p>
+""")
+    p.append(ek_b_ekle("Dosya yokken açılış (6.17)", ("m.txt", "Veri dosyasi bulunamadi", "Veri dosyasi bulunamadi"), ("m.txt", "KAYITLI ISLEMLER", "Toplam kayit")))
+    p.append("""
+<h2>6.18 Geçersiz menü seçimi</h2>
+<p>Menüde olmayan bir numara girilirse uyarı yazılır ve menü yeniden gösterilir.</p>
+""")
+    p.append(ekran("n.txt", "Gecersiz secim", "Gecersiz secim"))
+    # ------------------------------------------------------------------ 7
+    p.append("""
 <h1>7. Karşılaşılan Sorunlar ve Çözümler</h1>
 <table>
-<tr><th style="width:44mm">Sorun</th><th>Çözüm</th></tr>
-<tr><td>Tutar alanında virgül sorunu</td><td>Konsolda ondalık ayırıcı virgül olduğunda değer bölünüyordu.
-Yazdırma işini <code>paraYaz()</code> metodu üstlendi, metin girişinde virgül noktaya çevriliyor.</td></tr>
-<tr><td>Sabit gideri gider sayma hatası</td><td><code>instanceof Gider</code> kontrolü önce yapıldığında
-sabit giderler de gider sayılıyordu. En alt sınıf önce kontrol edilecek şekilde sıra değiştirildi.</td></tr>
-<tr><td>Kurucuda doğrulama uyarısı</td><td>Setter kurucudan çağrıldığında Java "this-escape" bilgi
-uyarısı veriyor. Uyarı kabul edildi, çünkü geçersiz değerin nesneye hiç girmemesi daha önemli.</td></tr>
-<tr><td>Menüde harf girilmesi</td><td><code>nextInt()</code> doğrudan istisna fırlatıyordu.
-<code>nextLine()</code> ile metin okunup <code>equals()</code> ile karşılaştırıldı.</td></tr>
-<tr><td>Türkçe karakter bozulması</td><td>Kaynak dosyalar ve konsol çıktısı ASCII tutuldu, derleme
-<code>-encoding UTF-8</code> ile yapılıyor. Bu yüzden bozulma oluşmadı.</td></tr>
-<tr><td>Tarih doğrulanmıyordu</td><td>Menüden "abc" yazıldığında kayıt kabul ediliyordu, aylık limit
-tüm kayıtları topladığı için ay ayrımı yapılamıyordu. Tarih <code>java.time.LocalDate</code> ile STRICT
-doğrulanıyor, <code>31.02.2026</code> reddediliyor, <code>1.1.2026</code> kabul ediliyor. Limit seçili
-ay üzerinden hesaplanıyor.</td></tr>
-<tr><td>Kategori türü ile işlem türü uyuşmuyordu</td><td>Gelire kira, gidere maaş kategorisi
-seçilebiliyordu. <code>Kategori.getTip()</code> işlem türüyle karşılaştırılıyor, uyuşmazsa kayıt eklenmiyor.</td></tr>
-<tr><td>Girdi akışı bitince çökme</td><td>Boru hattıyla beslenen denemede <code>NoSuchElementException</code>
-alındı. Okumalar <code>satirOku()</code> metodundan geçirildi, akış bitince program uyarı verip kapanıyor.</td></tr>
-<tr><td>Ondalık sayı okuma</td><td>Kullanıcı "1500,50" yazdığında sayı olarak algılanmıyordu. Giriş
-metni önce virgülden noktaya çevriliyor, sonra desen kontrolünden geçiyor.</td></tr>
+<tr><th>No</th><th>Sorun</th><th>Çözüm</th></tr>
+<tr><td>1</td><td>İlk sürüm 12 dosya ve 1441 satırdı, satırlar çok sıkışıktı</td><td>Dosya işlemleri ButceService içine alındı, raporlar sadeleştirildi, satırlar tek işlem yapacak şekilde açıldı, Javadoc yorumları eklendi, kod 11 dosya ve 877 satır oldu</td></tr>
+<tr><td>2</td><td>Tarih yalnızca biçimle denetlenince 31.02.2026 kabul ediliyordu</td><td>setTarih, LocalDate.parse ile STRICT çözümleme yapar, takvimde olmayan tarihi reddeder</td></tr>
+<tr><td>3</td><td>Aynı tarihli kayıtlarda sıralama kararsızdı</td><td>compareTo önce LocalDate tarihini, eşitlikte numarayı karşılaştırır</td></tr>
+<tr><td>4</td><td>SabitGider aynı zamanda Gider olduğu için tür analizinde iki kez sayılabilirdi</td><td>SabitGider önce sayılır, Gider sayımında SabitGider dışarıda bırakılır</td></tr>
+<tr><td>5</td><td>Kategori araması büyük küçük harfe duyarlıydı</td><td>anahtar metodu trim, İ/ı çevirisi ve Locale.ROOT ile küçük harf uygular</td></tr>
+<tr><td>6</td><td>Veri dosyası yokken program hata veriyordu</td><td>yukle false döner, Main örnek verileri yükler</td></tr>
+<tr><td>7</td><td>Tek bozuk satır bütün dosyanın yüklenmesini engelliyordu</td><td>Her satır ayrı try-catch içinde işlenir, bozuk satır atlanır</td></tr>
+<tr><td>8</td><td>Açıklama, kaynak veya ödeme yöntemindeki dikey çizgi dosya biçimini bozuyordu</td><td>kaydet sırasında açıklama, kaynak ve ödemede çizgi boşluğa çevrilir</td></tr>
+<tr><td>9</td><td>Tutar biçimi yerel ayara bağlıydı, virgül ve nokta karışıyordu; 1.500 girilince 1,50 TL, 0.500 girilince 500 TL kaydediliyordu</td><td>tutarCoz virgülü ondalık ayırıcı sayar, ilk grubu sıfırla başlamayan nokta + üç haneli kalıbı binlik ayırıcı olarak siler; yazarken Locale.ROOT kullanılır</td></tr>
+<tr><td>10</td><td>Hatalı girişte ve bozuk dosyada numara tüketiliyordu</td><td>Otomatik numara ilk getId çağrısında atanır, numara yalnızca başarılı eklemede kaydedilir, başarısız giriş ve bozuk dosya satırı numara tüketmez</td></tr>
+<tr><td>11</td><td>Girdi akışı bitince döngü sonsuz çalışıyordu</td><td>hasNextLine kontrolü vardır, çıkışta kayıtlar dosyaya yazılır</td></tr>
+<tr><td>12</td><td>Menüde sayı olmayan giriş programı çökertiyordu</td><td>NumberFormatException yakalanır ve kısa mesaj yazılır</td></tr>
+<tr><td>13</td><td>Ay sıralaması metin olarak yapılınca Aralık 2025 kaydı Ocak 2026'dan sonra görünüyordu</td><td>Tarih LocalDate olarak saklanır, sonAy YearMonth akışıyla en büyük ayı bulur ve MM.yyyy biçiminde yazar</td></tr>
+<tr><td>14</td><td>Kategori adı veya tipi geçersiz olduğunda setter sessizce geçiyor, null tip sonradan hataya yol açabiliyordu</td><td>setAd ve setTip geçersiz değerde IllegalArgumentException fırlatır, yukle bozuk satırı atlar</td></tr>
+<tr><td>15</td><td>Tutar Infinity kabul ediliyordu</td><td>setTutar Double.isFinite kontrolüyle sonsuz ve NaN değerleri reddeder</td></tr>
+<tr><td>16</td><td>Boş kaynak, boş ödeme veya 0/32 ödeme günü kabul ediliyordu</td><td>Gelir, Gider ve SabitGider kurucuları bu değerleri reddeder</td></tr>
+<tr><td>17</td><td>Türkçe klavyede kategori adı büyük yazılınca (KIRA, KİRA) bulunamıyordu</td><td>anahtar metodu İ ve ı harflerini i'ye çevirip küçük harfe çevirir</td></tr>
+<tr><td>18</td><td>ButceHesabi kurucusu geçersiz ad, negatif bakiye veya sıfır limiti kabul ediyordu</td><td>Kurucu bu değerleri IllegalArgumentException ile reddeder, değerler Main içinde sabit olduğu için kullanıcı akışı değişmez</td></tr>
+<tr><td>19</td><td>Menüden sabit gider eklenemiyordu</td><td>Gider eklemede "Sabit gider mi? (e/h)" sorusu eklendi, ödeme günü tarihten türetilir</td></tr>
+<tr><td>20</td><td>Kayıt numaraları her açılışta yeniden veriliyordu, silme sonrası numaralar kayıyordu</td><td>id dosyaya yazılır, yüklemede korunur, sayaç en büyük id'ye ayarlanır</td></tr>
+<tr><td>21</td><td>Kategori türü ile işlem türü uyumu yalnızca menüde denetleniyordu, dosyadan yüklerken denetlenmiyordu</td><td>islemEkle tür uyumunu serviste denetler, yüklemede uyumsuz satır atlanır</td></tr>
+<tr><td>22</td><td>Bozuk dosya satırları sessizce atlanıyordu</td><td>Atlanan satırlar sayılır ve "Uyari: N satir okunamadi, atlandi." yazılır</td></tr>
+<tr><td>23</td><td>Aylık raporda ay doğrulanmıyordu, 13.2026 "kayıt yok" diyordu</td><td>ayCoz YearMonth.parse ile STRICT doğrulama yapar, hatada "Hata: ay MM.yyyy biciminde olmali." yazar</td></tr>
+<tr><td>24</td><td>SabitGider günü tarihle çelişebiliyordu</td><td>Gün tarihten alınır, kurucu günün 1-31 arasında ve tarihteki günle aynı olduğunu doğrular</td></tr>
+<tr><td>25</td><td>Windows konsolunda Türkçe açıklama bozuk kaydediliyordu</td><td>Main, System.console() varsa konsolun kendi kodlamasını kullanır, yönlendirilmiş akışta her zaman UTF-8 okur</td></tr>
+<tr><td>26</td><td>Çok büyük kayıt numarası otomatik numarayı negatife taşırıyordu</td><td>getId, sayaç Integer.MAX_VALUE değerindeyse IllegalArgumentException fırlatır, negatif numara üretilmez</td></tr>
 </table>
+<p>Son kontrolde ayrıca eksi net bakiye işareti, dikey çizgi bozulması, BOM ve sonradan gelen kategoriler,
+boş ay raporu, geçersiz sıralama seçimi, 0.500 tutar hatası, yazma hatası mesajı, geçersiz kayıt
+numaraları, bozuk dosyadaki geçersiz kaydın sayacı büyütmesi ve Windows konsolunda Türkçe girişin
+bozulması düzeltildi.</p>
+""")
 
+    # ------------------------------------------------------------------ 8
+    p.append("""
 <h1>8. Grup İçi İş Bölümü</h1>
-<p>Proje bireyseldir, yönergenin izin verdiği ölçüde tek kişi tarafından yürütülmüştür. Aşağıdaki tablo
-hangi sınıfın kim tarafından yazıldığını gösterir.</p>
+<p>Proje bireysel olarak hazırlandı. Aşağıdaki tablo yapılan işleri ve sorumluyu gösterir.</p>
 <table>
-<tr><th style="width:38mm">Üye</th><th style="width:26mm">Numara</th><th>Sorumlu olduğu sınıflar ve işler</th></tr>
-<tr><td>Cengiz Kılıç</td><td>251205027</td><td>Islem, Gelir, Gider, SabitGider, Kategori, ButceHesabi,
-ButceService, Main. UML diyagramı, rapor, takvim, testler.</td></tr>
+<tr><th>Görev</th><th>Sorumlu</th><th>Açıklama</th></tr>
+<tr><td>Gereksinim analizi ve tasarım</td><td>Cengiz Kılıç 251205027</td><td>Senaryolar, sınıf listesi, paket yapısı, UML diyagramı</td></tr>
+<tr><td>Model sınıfları</td><td>Cengiz Kılıç 251205027</td><td>Islem, Gelir, Gider, SabitGider, Kategori, ButceHesabi, Raporlanabilir</td></tr>
+<tr><td>İstisnalar</td><td>Cengiz Kılıç 251205027</td><td>GecersizTutarException, KayitBulunamadiException</td></tr>
+<tr><td>Hesaplama, raporlar ve dosya</td><td>Cengiz Kılıç 251205027</td><td>ButceService, yukle ve kaydet metotları</td></tr>
+<tr><td>Kullanıcı arayüzü</td><td>Cengiz Kılıç 251205027</td><td>Main menüsü, ekleme, silme, rapor akışı, örnek veriler</td></tr>
+<tr><td>Test ve doğrulama</td><td>Cengiz Kılıç 251205027</td><td>14 konsol oturumu, 64 kullanıcı senaryosu, 15 JUnit testi, hatalı girişler, dosya yok</td></tr>
+<tr><td>Rapor ve sunum</td><td>Cengiz Kılıç 251205027</td><td>Rapor.pdf, Sunum.pptx, konuşma metni, soru-cevap</td></tr>
 </table>
-<p>Tasarım kararlarını kendim aldım. Sınıf sayısını sekizde tuttum, taslakta önerilen vergi kesintisi ve
-kategori hedef limiti gibi işlevsiz özellikleri projeden çıkardım. Bütün metotları satır satır okuyup
-kendi cümlelerimle açıklayabiliyorum. Kodun tamamının sorumluluğu bana aittir.</p>
+""")
 
-<h2>8.1 Sorumluluk dağılımı</h2>
-<table>
-<tr><th style="width:44mm">İş</th><th>Kapsam</th></tr>
-<tr><td>Model katmanı</td><td>Altı sınıf, alan doğrulamaları, toString ve soyut metotların alt sınıflarda
-uygulanması.</td></tr>
-<tr><td>Servis katmanı</td><td>Kayıt ekleme, kategori arama, listeleme, toplam gelir ve gider, net
-bakiye, limit kontrolü, tür analizi.</td></tr>
-<tr><td>Menü katmanı</td><td>Altı seçenekli menü, gelir ve gider ekleme akışı, hatalı girişte menüye
-dönüş.</td></tr>
-<tr><td>Belgeler</td><td>UML diyagramı iki sayfa, ara rapor, yirmi işlik takvim, Javadoc belgeleri.</td></tr>
-</table>
-
+    # ------------------------------------------------------------------ 9
+    p.append("""
 <h1>9. Yapay Zekâ Kullanım Beyanı ve Kaynakça</h1>
-<h2>9.1 Beyan</h2>
-<p>Bu projede yapay zekâ destekli bir asistan yalnızca destek amacıyla kullanıldı.
-Kullanım alanları kod taslağı oluşturma, derleme ve çalışma hatasının ayıklanması, rapor ve
-Javadoc metninin dil ve biçim düzeltmesidir. Üretilen her çıktı satır satır okunmuş,
-derlenmiş, çalıştırılmış ve bu raporda gösterilen çıktılarla karşılaştırılmıştır. Sınıf
-tasarımı, testlerin yorumu ve nihai metinden öğrenci sorumludur. Beyan edilen alanlar
-dışında araç kullanılmamıştır. Sunumda kodun tamamı sözlü olarak açıklanacaktır.</p>
-<p>Tasarım kararları, sınıf sayısı, hangi özelliğin projeye girip girmeyeceği ve kodun savunulabilir
-sadeliği bana aittir. Sunumda sorulan sorulara kendi kodum üzerinden cevap vereceğim.</p>
-
+<h2>9.1 Yapay zekâ kullanım beyanı</h2>
+<p>Bu projede yapay zekâ araçları şu bölümlerde ve amaçlarla kullanılmıştır:</p>
+<ul>
+<li><b>ChatGPT:</b> konu seçimi, fikir alma ve ilk sınıf taslağı.</li>
+<li><b>Freebuff kodlama asistanı:</b> kod ve belgelerin düzenlenmesi, hataların bulunması, testler, rapor, sunum ve UML betikleri.</li>
+<li><b>Claude:</b> teslim öncesi bağımsız kod incelemesi ve öneri listesi.</li>
+</ul>
+<p>Kod 64 kullanıcı senaryosu, 14 konsol oturumu ve 15 JUnit testiyle doğrulanmıştır. Anlaşılması ve savunulması öğrenciye aittir.</p>
 <h2>9.2 Kaynakça</h2>
 <ol>
 <li>BLG205 Nesne Tabanlı Programlamaya Giriş ders slaytları, hafta 1-15, İstanbul Rumeli Üniversitesi, 2026.</li>
 <li>BLG205 Dönem Projesi Yönergesi, 2026.</li>
 <li>Oracle. <i>Java SE Documentation</i>, docs.oracle.com/javase.</li>
-<li>Oracle. <i>Java Language Specification</i>, bölüm 8 (sınıflar) ve bölüm 11 (istisnalar).</li>
-<li>Gamma, E. ve ark. <i>Design Patterns</i>, Addison-Wesley, 1994. Yalnızca kavram için başvuruldu,
-kodda tasarım deseni kullanılmadı.</li>
-<li>Proje deposu, github.com/gecekargosu/blg205-butce-takip (herkese açık, ara teslimde sekiz işlem gönderildi).</li>
+<li>Oracle. <i>Java Language Specification</i>, bölüm 8 ve bölüm 11.</li>
+<li>Gamma, E. ve ark. <i>Design Patterns</i>, Addison-Wesley, 1994. Kavram için başvuruldu.</li>
+<li>Proje deposu, github.com/turuncuzebra/blg205-butce-takip (herkese açık).</li>
 </ol>
-"""
+""")
+    return "\n".join(p)
 
 
 BASLIK_DESEN = re.compile(r"<h([12])[^>]*>(.*?)</h\1>", re.S)
@@ -540,7 +789,7 @@ BASLIK_DESEN = re.compile(r"<h([12])[^>]*>(.*?)</h\1>", re.S)
 def sadelestir(metin):
     """Etiketleri temizler, bosluklari tek bosluga indirir."""
     metin = re.sub(r"<[^>]+>", "", metin)
-    metin = html.unescape(metin).replace("\u00ad", "").replace("\xa0", " ")
+    metin = unicodedata.normalize("NFKC", html.unescape(metin)).replace("\u00ad", "").replace("\xa0", " ")
     return re.sub(r"\s+", " ", metin).strip()
 
 
@@ -570,8 +819,6 @@ def icindekiler_html(basliklar, sayfalar):
     )
 
 
-
-
 BLOK_DESEN = re.compile(
     r"(<h[12][^>]*>[^<]*</h[12]>)"
     r"((?:\s*<p[^>]*>(?:(?!</p>)(?!<h[12])(?!<table).)*</p>)?)"
@@ -581,29 +828,15 @@ BLOK_DESEN = re.compile(
 
 
 def blok_sar(html_metni):
-    """Baslik, aciklamasi ve tablosunu tek blok yapar.
-
-    Blok tek sayfaya sigdigi surece bolunmez, sigmadiginda butun halinde
-    sonraki sayfaya gecer. Baslik sayfa dibinde yalniz kalmaz.
-    """
-    sayac = [0]
-
+    """Baslik, aciklamasi ve tablosunu tek blok yapar."""
     def sar(b):
-        baslik = b.group(1)
-        sinif = "blok"
-        if baslik.startswith("<h1"):
-            sayac[0] += 1
-            sinif = "blok yeni"
-        return '<div class="%s">%s%s%s</div>' % (sinif, baslik, b.group(2), b.group(3))
+        return '<div class="blok">%s%s%s</div>' % (b.group(1), b.group(2), b.group(3))
 
     return BLOK_DESEN.sub(sar, html_metni)
 
 
 def tablo_duzenle(html_metni):
-    """Ilk satiri baslik olan tabloyu thead ve tbody olarak ayirir.
-
-    Bolunmek zorunda kalan uzun tabloda baslik satiri her sayfada tekrarlanir.
-    """
+    """Ilk satiri baslik olan tabloyu thead ve tbody olarak ayirir."""
     def isle(bulunan):
         govde = bulunan.group(1)
         ilk = re.search(r"<tr[^>]*>.*?</tr>", govde, re.S)
@@ -632,11 +865,7 @@ def pdf_bas(html_metni, ham):
 
 
 def sayfa_bul(ham, basliklar):
-    """Her basligin ilk gorundugu fiziksel sayfa indeksini bulur, kapak 0 sayilir.
-
-    Icindekiler sayfasi basliklari da icerdigi icin atlanir, yoksa butun
-    numaralar o sayfayi gosterir.
-    """
+    """Her basligin ilk gorundugu fiziksel sayfa indeksini bulur, kapak 0 sayilir."""
     from pypdf import PdfReader
     okuyucu = PdfReader(str(ham))
     sayfalar = [sadelestir(sayfa.extract_text() or "") for sayfa in okuyucu.pages]
@@ -653,6 +882,66 @@ def sayfa_bul(ham, basliklar):
         else:
             raise SystemExit("Baslik sayfada bulunamadi: %s" % baslik)
     return sonuc
+
+
+def ek_b_html():
+    """Ek B: govdeden tasinan konsol ciktilari."""
+    if not EK_B:
+        return ""
+    parca = ['<h1>Ek B. Konsol Çıktıları</h1>',
+             '<p>Bu ek, raporun 6. bölümünde kısaca anlatılan bazı özelliklerin tam konsol '
+             'çıktılarını içerir. Çıktılar programın gerçek çalışmasından alınmıştır.</p>']
+    for sira, (baslik, bloklar) in enumerate(EK_B, 1):
+        parca.append('<h2>B.%d %s</h2>' % (sira, html.escape(baslik)))
+        for blok_arg in bloklar:
+            parca.append(ekran(*blok_arg))
+    return "\n".join(parca)
+
+
+def ek_b_pdf():
+    """Ek B HTML'ini ayni CSS ile PDF'e basar."""
+    if not EK_B:
+        return None
+    html_metni = ("<html><head><meta charset='utf-8'><style>" + CSS + "</style></head><body>"
+                  + ek_b_html() + "</body></html>")
+    return pdf_bas(html_metni, KOK / "00_Kapak" / "_ekb.pdf")
+
+
+def ek_ekle(yol, ekb=None):
+    """Raporun sonuna Ek A UML sayfasini ve varsa Ek B konsol sayfalarini ekler."""
+    from pypdf import PdfReader, PdfWriter, PageObject, Transformation
+    from reportlab.pdfgen import canvas
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    import io
+    okuyucu = PdfReader(str(yol))
+    yazici = PdfWriter()
+    for sayfa in okuyucu.pages:
+        yazici.add_page(sayfa)
+    uml = PdfReader(str(KOK / "UML" / "UML_Sinif_Diyagrami.pdf"))
+    gen, yuk = 841.89, 595.28
+    yeni = PageObject.create_blank_page(width=gen, height=yuk)
+    yeni.merge_transformed_page(uml.pages[0], Transformation().scale(0.64).translate(40, 30))
+    try:
+        pdfmetrics.registerFont(TTFont("ArialTR", "C:/Windows/Fonts/arial.ttf"))
+        font = "ArialTR"
+    except Exception:
+        font = "Helvetica"
+    tampon = io.BytesIO()
+    c = canvas.Canvas(tampon, pagesize=(gen, yuk))
+    c.setFont(font, 11.5)
+    c.setFillColorRGB(0.55, 0.10, 0.10)
+    c.drawString(40, 572, "Ek A. UML Sınıf Diyagramı")
+    c.save()
+    tampon.seek(0)
+    yeni.merge_page(PdfReader(tampon).pages[0])
+    yazici.add_page(yeni)
+    if ekb is not None:
+        ek_oku = PdfReader(str(ekb))
+        for ek_sayfa in ek_oku.pages:
+            yazici.add_page(ek_sayfa)
+    with open(yol, "wb") as f:
+        yazici.write(f)
 
 
 def kunye_temizle(yol):
@@ -676,8 +965,6 @@ def uret():
              + kapak() + govde() + "</body></html>")
     basliklar = baslik_listesi(temel.replace("<!--TOC-->", ""))
 
-    # Ilk gecis: icindekiler bos numaralarla basildigi icin sayfa duzeni son
-    # halle ayni kalir, bulunan numaralar ikinci geciste gecerli olur.
     bos = temel.replace("<!--TOC-->", icindekiler_html(basliklar, {}))
     ham = pdf_bas(bos, KOK / "00_Kapak/_rapor_ham1.pdf")
     sayfalar = sayfa_bul(ham, basliklar)
@@ -693,7 +980,11 @@ def uret():
         if dogrulama != sayfalar:
             raise SystemExit("HATA: sayfa numaralari kararli degil, icindekiler kayiyor")
 
+    ekb = ek_b_pdf()
     altbilgi_ekle(ham, CIKTI)
+    ek_ekle(CIKTI, ekb)
+    if ekb is not None:
+        ekb.unlink(missing_ok=True)
     kunye_temizle(CIKTI)
     for eski in (KOK / "00_Kapak").glob("_rapor_ham*.pdf"):
         eski.unlink(missing_ok=True)

@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><style>@page{size:A3 landscape;margin:0}html,body{margin:0;padding:0}svg{display:block;width:420mm;height:297mm}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="2100" height="1340" viewBox="0 0 2100 1340">
+<rect width="2100" height="1340" fill="#ffffff"/>
+<text x="32" y="36" font-family="Georgia,serif" font-size="17" font-weight="bold" fill="#16261c">Kişisel Gelir-Gider ve Bütçe Takip Sistemi</text>
+<text x="32" y="56" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">UML sınıf diyagramı  |  BLG205 Nesne Tabanlı Programlamaya Giriş  |  Cengiz Kılıç 251205027  |  Final (11 dosya, 4 paket, 877 satır)</text>
+<rect x="20" y="70" width="1430" height="790" fill="#f4f6f3" stroke="#7d8d80" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="30" y="87" font-family="Georgia,serif" font-size="12" font-style="italic" fill="#54604f">package model</text>
+<rect x="1470" y="70" width="610" height="150" fill="#f4f6f3" stroke="#7d8d80" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="1480" y="87" font-family="Georgia,serif" font-size="12" font-style="italic" fill="#54604f">package exception</text>
+<rect x="1470" y="240" width="610" height="560" fill="#f4f6f3" stroke="#7d8d80" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="1480" y="257" font-family="Georgia,serif" font-size="12" font-style="italic" fill="#54604f">package service</text>
+<rect x="20" y="880" width="1430" height="230" fill="#f4f6f3" stroke="#7d8d80" stroke-width="1.3" stroke-dasharray="6 4"/>
+<text x="30" y="897" font-family="Georgia,serif" font-size="12" font-style="italic" fill="#54604f">package app</text>
+<rect x="60" y="110" width="300" height="80" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="210" y="129" font-family="Georgia,serif" font-size="10.5" font-style="italic" fill="#4a5a4f" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+<text x="210" y="145" font-family="Georgia,serif" font-size="13.5" font-style="italic" fill="#16261c" text-anchor="middle">Raporlanabilir</text>
+<line x1="60" y1="152" x2="360" y2="152" stroke="#243b2b" stroke-width="1.2"/>
+<line x1="60" y1="166" x2="360" y2="166" stroke="#243b2b" stroke-width="1.2"/>
+<text x="69" y="177" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ raporSatiri() : String</text>
+<rect x="390" y="110" width="330" height="80" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="555" y="129" font-family="Georgia,serif" font-size="10.5" font-style="italic" fill="#4a5a4f" text-anchor="middle">&lt;&lt;interface&gt;&gt;</text>
+<text x="555" y="145" font-family="Georgia,serif" font-size="13.5" font-style="italic" fill="#16261c" text-anchor="middle">Comparable&lt;Islem&gt;</text>
+<line x1="390" y1="152" x2="720" y2="152" stroke="#243b2b" stroke-width="1.2"/>
+<line x1="390" y1="166" x2="720" y2="166" stroke="#243b2b" stroke-width="1.2"/>
+<text x="399" y="177" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ compareTo(diger : Islem) : int</text>
+<rect x="780" y="110" width="300" height="165" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="930" y="132" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">Kategori</text>
+<line x1="780" y1="139" x2="1080" y2="139" stroke="#243b2b" stroke-width="1.2"/>
+<text x="789" y="157" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- ad : String</text>
+<text x="789" y="171" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- tip : String</text>
+<line x1="780" y1="181" x2="1080" y2="181" stroke="#243b2b" stroke-width="1.2"/>
+<text x="789" y="192" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ Kategori(ad, tip)</text>
+<text x="789" y="206" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getAd() : String</text>
+<text x="789" y="220" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getTip() : String</text>
+<text x="789" y="234" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ setAd(ad) : void</text>
+<text x="789" y="248" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ setTip(tip) : void</text>
+<text x="789" y="262" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toString() : String</text>
+<rect x="1100" y="110" width="330" height="193" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="1265" y="132" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">ButceHesabi</text>
+<line x1="1100" y1="139" x2="1430" y2="139" stroke="#243b2b" stroke-width="1.2"/>
+<text x="1109" y="157" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- sahip : String</text>
+<text x="1109" y="171" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- ogrenciNo : String</text>
+<text x="1109" y="185" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- baslangicBakiye : double</text>
+<text x="1109" y="199" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- aylikLimit : double</text>
+<line x1="1100" y1="209" x2="1430" y2="209" stroke="#243b2b" stroke-width="1.2"/>
+<text x="1109" y="220" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ ButceHesabi(sahip, ogrenciNo,</text>
+<text x="1109" y="234" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">              baslangicBakiye, aylikLimit)</text>
+<text x="1109" y="248" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getBaslangicBakiye() : double</text>
+<text x="1109" y="262" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getAylikLimit() : double</text>
+<text x="1109" y="276" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ limitAsildiMi(gider) : boolean</text>
+<text x="1109" y="290" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toString() : String</text>
+<rect x="60" y="360" width="480" height="486" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="300" y="379" font-family="Georgia,serif" font-size="10.5" font-style="italic" fill="#4a5a4f" text-anchor="middle">&lt;&lt;abstract&gt;&gt;</text>
+<text x="300" y="395" font-family="Georgia,serif" font-size="13.5" font-style="italic" fill="#16261c" text-anchor="middle">Islem</text>
+<line x1="60" y1="402" x2="540" y2="402" stroke="#243b2b" stroke-width="1.2"/>
+<text x="69" y="420" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- sayac : int   {static}</text>
+<text x="69" y="434" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- id : int</text>
+<text x="69" y="448" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- aciklama : String</text>
+<text x="69" y="462" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- tutar : double</text>
+<text x="69" y="476" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- tarih : LocalDate</text>
+<text x="69" y="490" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- kategori : Kategori</text>
+<line x1="60" y1="500" x2="540" y2="500" stroke="#243b2b" stroke-width="1.2"/>
+<text x="69" y="511" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ Islem(aciklama, tutar, tarih, kategori)</text>
+<text x="69" y="525" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">        throws GecersizTutarException</text>
+<text x="69" y="539" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b"># Islem(aciklama, tutar, tarih, kategori, id)</text>
+<text x="69" y="553" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getId() : int</text>
+<text x="69" y="567" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getAciklama() : String</text>
+<text x="69" y="581" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getTutar() : double</text>
+<text x="69" y="595" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getTarih() : String</text>
+<text x="69" y="609" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getTarihDegeri() : LocalDate</text>
+<text x="69" y="623" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getKategori() : Kategori</text>
+<text x="69" y="637" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ setAciklama(aciklama) : void   {final}</text>
+<text x="69" y="651" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ setTutar(tutar) : void   {final}</text>
+<text x="69" y="665" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">        throws GecersizTutarException</text>
+<text x="69" y="679" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ setTarih(tarih) : void   {final}</text>
+<text x="69" y="693" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ butceEtkisi() : double   {abstract}</text>
+<text x="69" y="707" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ tip() : String   {abstract}</text>
+<text x="69" y="721" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ compareTo(diger : Islem) : int</text>
+<text x="69" y="735" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ ayDegeri() : YearMonth</text>
+<text x="69" y="749" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ raporSatiri() : String</text>
+<text x="69" y="763" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ dosyaSatiri() : String</text>
+<text x="69" y="777" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ ekAlan() : String   {protected}</text>
+<text x="69" y="791" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toString() : String</text>
+<text x="69" y="805" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ paraYaz(deger) : String   {static}</text>
+<text x="69" y="819" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b"># tarihCoz(tarih) : LocalDate   {static}</text>
+<text x="69" y="833" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b"># temizle(metin) : String   {static}</text>
+<rect x="580" y="360" width="360" height="179" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="760" y="382" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">Gelir</text>
+<line x1="580" y1="389" x2="940" y2="389" stroke="#243b2b" stroke-width="1.2"/>
+<text x="589" y="407" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- kaynak : String</text>
+<line x1="580" y1="417" x2="940" y2="417" stroke="#243b2b" stroke-width="1.2"/>
+<text x="589" y="428" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ Gelir(aciklama, tutar, tarih, kategori,</text>
+<text x="589" y="442" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">        kaynak) throws GecersizTutarException</text>
+<text x="589" y="456" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ Gelir(..., kaynak, id)</text>
+<text x="589" y="470" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getKaynak() : String</text>
+<text x="589" y="484" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ butceEtkisi() : double</text>
+<text x="589" y="498" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ tip() : String</text>
+<text x="589" y="512" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ ekAlan() : String   {protected}</text>
+<text x="589" y="526" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toString() : String</text>
+<rect x="580" y="560" width="360" height="179" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="760" y="582" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">Gider</text>
+<line x1="580" y1="589" x2="940" y2="589" stroke="#243b2b" stroke-width="1.2"/>
+<text x="589" y="607" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- odeme : String</text>
+<line x1="580" y1="617" x2="940" y2="617" stroke="#243b2b" stroke-width="1.2"/>
+<text x="589" y="628" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ Gider(aciklama, tutar, tarih, kategori,</text>
+<text x="589" y="642" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">        odeme) throws GecersizTutarException</text>
+<text x="589" y="656" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ Gider(..., odeme, id)</text>
+<text x="589" y="670" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getOdeme() : String</text>
+<text x="589" y="684" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ butceEtkisi() : double</text>
+<text x="589" y="698" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ tip() : String</text>
+<text x="589" y="712" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ ekAlan() : String   {protected}</text>
+<text x="589" y="726" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toString() : String</text>
+<rect x="980" y="560" width="390" height="179" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="1175" y="582" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">SabitGider</text>
+<line x1="980" y1="589" x2="1370" y2="589" stroke="#243b2b" stroke-width="1.2"/>
+<text x="989" y="607" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- gun : int</text>
+<line x1="980" y1="617" x2="1370" y2="617" stroke="#243b2b" stroke-width="1.2"/>
+<text x="989" y="628" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ SabitGider(aciklama, tutar, tarih, kategori,</text>
+<text x="989" y="642" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">             odeme) throws GecersizTutarException</text>
+<text x="989" y="656" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ SabitGider(..., odeme, gun)</text>
+<text x="989" y="670" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ SabitGider(..., odeme, gun, id)</text>
+<text x="989" y="684" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getGun() : int</text>
+<text x="989" y="698" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ tip() : String</text>
+<text x="989" y="712" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ ekAlan() : String   {protected}</text>
+<text x="989" y="726" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toString() : String</text>
+<rect x="1500" y="105" width="270" height="81" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="1635" y="127" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">GecersizTutarException</text>
+<line x1="1500" y1="134" x2="1770" y2="134" stroke="#243b2b" stroke-width="1.2"/>
+<line x1="1500" y1="148" x2="1770" y2="148" stroke="#243b2b" stroke-width="1.2"/>
+<text x="1509" y="159" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ GecersizTutarException(</text>
+<text x="1509" y="173" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">        mesaj : String)</text>
+<rect x="1790" y="105" width="270" height="81" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="1925" y="127" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">KayitBulunamadiException</text>
+<line x1="1790" y1="134" x2="2060" y2="134" stroke="#243b2b" stroke-width="1.2"/>
+<line x1="1790" y1="148" x2="2060" y2="148" stroke="#243b2b" stroke-width="1.2"/>
+<text x="1799" y="159" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ KayitBulunamadiException(</text>
+<text x="1799" y="173" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">        mesaj : String)</text>
+<rect x="1500" y="272" width="560" height="501" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="1780" y="294" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">ButceService</text>
+<line x1="1500" y1="301" x2="2060" y2="301" stroke="#243b2b" stroke-width="1.2"/>
+<text x="1509" y="319" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- DOSYA : String   {static}</text>
+<text x="1509" y="333" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- AY_BICIM : DateTimeFormatter   {static}</text>
+<text x="1509" y="347" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- VARSAYILAN_AY : YearMonth   {static}</text>
+<text x="1509" y="361" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- hesap : ButceHesabi</text>
+<text x="1509" y="375" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- islemler : ArrayList&lt;Islem&gt;</text>
+<text x="1509" y="389" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- kategoriler : HashMap&lt;String, Kategori&gt;</text>
+<text x="1509" y="403" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- atlananSatir : int</text>
+<line x1="1500" y1="413" x2="2060" y2="413" stroke="#243b2b" stroke-width="1.2"/>
+<text x="1509" y="424" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ ButceService(hesap : ButceHesabi)</text>
+<text x="1509" y="438" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getIslemler() : ArrayList&lt;Islem&gt;</text>
+<text x="1509" y="452" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ kategoriYokMu() : boolean</text>
+<text x="1509" y="466" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ getAtlananSatir() : int</text>
+<text x="1509" y="480" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- anahtar(ad : String) : String</text>
+<text x="1509" y="494" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ kategoriEkle(k : Kategori) : void</text>
+<text x="1509" y="508" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ kategoriBul(ad : String) : Kategori</text>
+<text x="1509" y="522" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ islemEkle(i : Islem) : void</text>
+<text x="1509" y="536" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ islemSil(id : int) : void   {throws KayitBulunamadiException}</text>
+<text x="1509" y="550" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ tumIslemleriListele() : void</text>
+<text x="1509" y="564" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ kategorileriListele() : void</text>
+<text x="1509" y="578" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toplamGelir() : double</text>
+<text x="1509" y="592" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ toplamGider() : double</text>
+<text x="1509" y="606" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ netBakiye() : double</text>
+<text x="1509" y="620" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ sonAy() : String</text>
+<text x="1509" y="634" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- ayCoz(ay : String) : YearMonth</text>
+<text x="1509" y="648" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ aylikGider(ay : String) : double</text>
+<text x="1509" y="662" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ butceOzeti() : void</text>
+<text x="1509" y="676" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ tipAnalizi() : void</text>
+<text x="1509" y="690" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ sirala(tutaraGore : boolean) : ArrayList&lt;Islem&gt;</text>
+<text x="1509" y="704" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ kategoriOzeti() : HashMap&lt;String, Double&gt;</text>
+<text x="1509" y="718" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ aylikRapor(ay : String) : ArrayList&lt;String&gt;</text>
+<text x="1509" y="732" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ yukle() : boolean</text>
+<text x="1509" y="746" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- islemSatiriOlustur(parca : String[]) : void</text>
+<text x="1509" y="760" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ kaydet() : boolean</text>
+<rect x="60" y="920" width="820" height="151" fill="#ffffff" stroke="#243b2b" stroke-width="1.8"/>
+<text x="470" y="942" font-family="Georgia,serif" font-size="13.5" font-weight="bold" fill="#16261c" text-anchor="middle">Main</text>
+<line x1="60" y1="949" x2="880" y2="949" stroke="#243b2b" stroke-width="1.2"/>
+<line x1="60" y1="963" x2="880" y2="963" stroke="#243b2b" stroke-width="1.2"/>
+<text x="69" y="974" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">+ main(args : String[]) : void   {static}</text>
+<text x="69" y="988" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- satir(g : Scanner) : String   {static}</text>
+<text x="69" y="1002" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- sil(servis : ButceService, g : Scanner) : void   {static}</text>
+<text x="69" y="1016" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- rapor(servis : ButceService, g : Scanner) : void   {static}</text>
+<text x="69" y="1030" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- tutarCoz(metin : String) : double   {static}</text>
+<text x="69" y="1044" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- ekle(servis : ButceService, g : Scanner, gelirMi : boolean) : void   {static}</text>
+<text x="69" y="1058" font-family="Consolas,Menlo,monospace" font-size="11" fill="#243b2b">- ornekVerileriYukle(servis : ButceService) : void   {static}</text>
+<polyline points="580,430 540,430" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="540,430 553,424 553,436" fill="#ffffff" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="538.5,430 553,424.8 553,435.2" fill="#ffffff" stroke="none"/>
+<polygon points="540,430 553,424 553,436" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polyline points="580,640 540,640" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="540,640 553,634 553,646" fill="#ffffff" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="538.5,640 553,634.8 553,645.2" fill="#ffffff" stroke="none"/>
+<polygon points="540,640 553,634 553,646" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polyline points="980,646 940,646" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="940,646 953,640 953,652" fill="#ffffff" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="938.5,646 953,640.8 953,651.2" fill="#ffffff" stroke="none"/>
+<polygon points="940,646 953,640 953,652" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polyline points="150,360 150,191" fill="none" stroke="#243b2b" stroke-width="1.7" stroke-dasharray="7 5"/>
+<polygon points="150,191 156,204 144,204" fill="#ffffff" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="150,189.5 155.2,204 144.8,204" fill="#ffffff" stroke="none"/>
+<polygon points="150,191 156,204 144,204" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polyline points="405,360 405,191" fill="none" stroke="#243b2b" stroke-width="1.7" stroke-dasharray="7 5"/>
+<polygon points="405,191 411,204 399,204" fill="#ffffff" stroke="#243b2b" stroke-width="1.7"/>
+<polygon points="405,189.5 410.2,204 399.8,204" fill="#ffffff" stroke="none"/>
+<polygon points="405,191 411,204 399,204" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polyline points="930,283 930,340 470,340 470,360" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<text x="938" y="300" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">1</text>
+<text x="478" y="352" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">*</text>
+<polyline points="1430,300 1460,300 1460,500 1500,500" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<text x="1436" y="293" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">1</text>
+<text x="1468" y="492" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">1</text>
+<polyline points="540,820 1460,820 1460,540 1500,540" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<text x="548" y="812" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">*</text>
+<text x="1482" y="532" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">1</text>
+<polyline points="1775,272 1775,201" fill="none" stroke="#243b2b" stroke-width="1.7" stroke-dasharray="7 5"/>
+<polyline points="1780,212 1775,201 1770,212" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<polyline points="880,990 1440,990 1440,640 1500,640" fill="none" stroke="#243b2b" stroke-width="1.7" stroke-dasharray="7 5"/>
+<polyline points="1489,645 1500,640 1489,635" fill="none" stroke="#243b2b" stroke-width="1.7"/>
+<rect x="20" y="1130" width="2060" height="190" fill="#fdfbf3" stroke="#8a6d3b" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="40" y="1158" font-family="Georgia,serif" font-size="12" font-weight="bold" fill="#16261c">Okuma anahtarı</text>
+<text x="40" y="1182" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">- private      + public      # protected      {static} sınıfa ait      {abstract} gövdesi alt sınıfta</text>
+<text x="40" y="1204" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">italik ad ve &lt;&lt;abstract&gt;&gt; / &lt;&lt;interface&gt;&gt; : soyut sınıf ve arayüz</text>
+<text x="40" y="1226" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">kesikli çizgi + içi boş üçgen : arayüz uygulama (implements)</text>
+<text x="40" y="1248" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">düz çizgi + içi boş üçgen : kalıtım (extends)</text>
+<text x="40" y="1270" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">kesikli çizgi + açık ok : bağımlılık, bir sınıf diğerini kullanıyor</text>
+<text x="40" y="1292" font-family="Georgia,serif" font-size="10.5"  fill="#3d4a42">düz çizgi : ilişkilendirme, uçlardaki sayılar çokluk (1 - 1, 1 - *)</text>
+<text x="1140" y="1158" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#3d4a42">Islem soyut olduğu için doğrudan nesnesi üretilemez.</text>
+<text x="1140" y="1180" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#3d4a42">ArrayList&lt;Islem&gt; içinde Gelir, Gider ve SabitGider birlikte tutulur.</text>
+<text x="1140" y="1202" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#3d4a42">GecersizTutarException: Islem.setTutar fırlatır.</text>
+<text x="1140" y="1224" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#3d4a42">KayitBulunamadiException: ButceService.islemSil fırlatır.</text>
+<text x="1140" y="1246" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#3d4a42">ButceService, data/islemler.txt dosyasını yukle ve kaydet metotlarıyla okur ve yazar; id alanı dosyada saklanır.</text>
+<text x="1140" y="1268" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#3d4a42">Kategori ve ButceHesabi, Islem ve ButceService ile ilişkilidir.</text>
+<text x="1140" y="1290" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#3d4a42">Dosya işlemleri ayrı sınıf değildir, ButceService içindedir.</text>
+</svg></body></html>

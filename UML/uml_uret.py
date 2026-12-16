@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
 UML sinif diyagramini SVG olarak uretir.
-Kutulardaki alan ve metotlar kod dosyalariyla birebir ayni.
-Uzun kurucu satirlari iki satira bolunuyor ki kutu disina tasmasin.
+Kutulardaki alan ve metotlar final koddaki dosyalarla birebir ayni.
+Dort paket var: model, exception, service, app. Toplam 11 dosya, 877 satir.
 """
 
-W = 1620
-H = 1180
-LH = 15.0
+W = 2100
+H = 1340
+LH = 14.0
 FS = 11.0
 
 parcalar = []
@@ -34,7 +34,7 @@ def kutu(x, y, w, ad, stereo, alanlar, metotlar):
                         'font-style="italic" fill="#4a5a4f" text-anchor="middle">&lt;&lt;%s&gt;&gt;</text>'
                         % (x + w / 2, imlec, esc(stereo)))
     imlec += 16
-    stil = 'font-style="italic"' if stereo == "abstract" else 'font-weight="bold"'
+    stil = 'font-style="italic"' if stereo in ("abstract", "interface") else 'font-weight="bold"'
     parcalar.append('<text x="%g" y="%g" font-family="Georgia,serif" font-size="13.5" %s '
                     'fill="#16261c" text-anchor="middle">%s</text>'
                     % (x + w / 2, imlec, stil, esc(ad)))
@@ -90,6 +90,8 @@ def _yon(p1, p2):
 
 def ok(noktalar, tur="kalinim", kesikli=False):
     d = " ".join("%g,%g" % (p[0], p[1]) for p in noktalar)
+    if tur == "uygulama":
+        kesikli = True
     dash = ' stroke-dasharray="7 5"' if kesikli else ''
     parcalar.append('<polyline points="%s" fill="none" stroke="#243b2b" stroke-width="1.7"%s/>'
                     % (d, dash))
@@ -97,7 +99,7 @@ def ok(noktalar, tur="kalinim", kesikli=False):
     dx, dy = _yon(noktalar[-2], son)
     px, py = -dy, dx
 
-    if tur == "kalinim":
+    if tur in ("kalinim", "uygulama"):
         b = (son[0] - dx * 13, son[1] - dy * 13)
         a1 = (b[0] + px * 6, b[1] + py * 6)
         a2 = (b[0] - px * 6, b[1] - py * 6)
@@ -111,7 +113,7 @@ def ok(noktalar, tur="kalinim", kesikli=False):
         parcalar.append('<polygon points="%g,%g %g,%g %g,%g" fill="none" '
                         'stroke="#243b2b" stroke-width="1.7"/>'
                         % (son[0], son[1], a1[0], a1[1], a2[0], a2[1]))
-    else:
+    elif tur == "bagimlilik":
         a1 = (son[0] - dx * 11 + px * 5, son[1] - dy * 11 + py * 5)
         a2 = (son[0] - dx * 11 - px * 5, son[1] - dy * 11 - py * 5)
         parcalar.append('<polyline points="%g,%g %g,%g %g,%g" fill="none" '
@@ -122,173 +124,209 @@ def ok(noktalar, tur="kalinim", kesikli=False):
 # ------------------------------------------------------------------ baslik
 baslik(32, 36, "Kişisel Gelir-Gider ve Bütçe Takip Sistemi", 17)
 yazi(32, 56, "UML sınıf diyagramı  |  BLG205 Nesne Tabanlı Programlamaya Giriş  |  "
-             "Cengiz Kılıç 251205027  |  Ara teslim", 10.5)
+             "Cengiz Kılıç 251205027  |  Final (11 dosya, 4 paket, 877 satır)", 10.5)
 
-paket(30, 72, 770, 1060, "model")
-paket(830, 72, 760, 515, "service")
-paket(830, 610, 760, 250, "app")
+# ------------------------------------------------------------------ paketler
+paket(20, 70, 1430, 790, "model")
+paket(1470, 70, 610, 150, "exception")
+paket(1470, 240, 610, 560, "service")
+paket(20, 880, 1430, 230, "app")
 
 # ------------------------------------------------------------------ model
-isle = kutu(100, 122, 330, "Islem", "abstract",
-            ["- sayac : int   {static}",
-             "- id : int",
-             "- aciklama : String",
-             "- tutar : double",
-             "- tarih : String",
-             "- kategori : Kategori"],
-            ["+ Islem(aciklama, tutar, tarih, kategori)",
-             "+ getId() : int",
-             "+ getAciklama() : String",
-             "+ getTutar() : double",
-             "+ getTarih() : String",
-             "+ getKategori() : Kategori",
-             "+ setAciklama(aciklama) : void",
-             "+ setTutar(tutar) : void",
-             "+ setTarih(tarih) : void",
-             "+ setKategori(kategori) : void",
-             "+ gecerliTarih(tarih) : boolean   {static}",
-             "+ ayYil() : String",
-             "+ ay() : YearMonth",
-             "+ getSayac() : int   {static}",
-             "+ butceEtkisi() : double   {abstract}",
-             "+ tip() : String   {abstract}",
-             "+ paraYaz(deger) : String   {static}",
-             "+ toString() : String"])
+rap = kutu(60, 110, 300, "Raporlanabilir", "interface",
+           [],
+           ["+ raporSatiri() : String"])
 
-kat = kutu(470, 122, 300, "Kategori", None,
-           ["- sayac : int   {static}",
-            "- id : int",
-            "- ad : String",
+cmp = kutu(390, 110, 330, "Comparable<Islem>", "interface",
+           [],
+           ["+ compareTo(diger : Islem) : int"])
+
+kat = kutu(780, 110, 300, "Kategori", None,
+           ["- ad : String",
             "- tip : String"],
            ["+ Kategori(ad, tip)",
-            "+ getId() : int",
             "+ getAd() : String",
             "+ getTip() : String",
             "+ setAd(ad) : void",
             "+ setTip(tip) : void",
-            "+ getSayac() : int   {static}",
             "+ toString() : String"])
 
-gel = kutu(70, 580, 300, "Gelir", None,
-           ["- kaynak : String"],
-           ["+ Gelir(aciklama, tutar, tarih,",
-            "        kategori, kaynak)",
-            "+ getKaynak() : String",
-            "+ setKaynak(kaynak) : void",
-            "+ butceEtkisi() : double",
-            "+ tip() : String",
-            "+ toString() : String"])
-
-gid = kutu(400, 580, 300, "Gider", None,
-           ["- odemeYontemi : String",
-            "- zorunluMu : boolean"],
-           ["+ Gider(aciklama, tutar, tarih, kategori,",
-            "        odemeYontemi, zorunluMu)",
-            "+ getOdemeYontemi() : String",
-            "+ isZorunluMu() : boolean",
-            "+ setOdemeYontemi(odemeYontemi) : void",
-            "+ setZorunluMu(zorunluMu) : void",
-            "+ butceEtkisi() : double",
-            "+ tip() : String",
-            "+ toString() : String"])
-
-sab = kutu(400, 860, 300, "SabitGider", None,
-           ["- odemeGunu : int"],
-           ["+ SabitGider(aciklama, tutar, tarih, kategori,",
-            "             odemeYontemi, odemeGunu)",
-            "+ getOdemeGunu() : int",
-            "+ setOdemeGunu(gun) : void",
-            "+ tip() : String",
-            "+ toString() : String"])
-
-hes = kutu(70, 860, 300, "ButceHesabi", None,
+hes = kutu(1100, 110, 330, "ButceHesabi", None,
            ["- sahip : String",
             "- ogrenciNo : String",
-            "- aylikLimit : double",
-            "- baslangicBakiye : double"],
+            "- baslangicBakiye : double",
+            "- aylikLimit : double"],
            ["+ ButceHesabi(sahip, ogrenciNo,",
-            "              aylikLimit, baslangicBakiye)",
-            "+ getSahip() : String",
-            "+ getOgrenciNo() : String",
-            "+ getAylikLimit() : double",
+            "              baslangicBakiye, aylikLimit)",
             "+ getBaslangicBakiye() : double",
-            "+ setSahip(sahip) : void",
-            "+ setOgrenciNo(no) : void",
-            "+ setBaslangicBakiye(bakiye) : void",
-            "+ setAylikLimit(limit) : void",
-            "+ limitAsildiMi(toplamGider) : boolean",
+            "+ getAylikLimit() : double",
+            "+ limitAsildiMi(gider) : boolean",
             "+ toString() : String"])
 
-# ------------------------------------------------------------------ service + app
-serv = kutu(860, 116, 680, "ButceService", None,
-            ["- hesap : ButceHesabi",
-             "- islemler : Islem[]",
-             "- islemSayisi : int",
-             "- kategoriler : Kategori[]",
-             "- kategoriSayisi : int"],
-            ["+ ButceService(hesap : ButceHesabi, kapasite : int)",
-             "+ getHesap() : ButceHesabi",
-             "+ getIslemSayisi() : int",
-             "+ kategoriEkle(kategori : Kategori) : void",
-             "+ islemEkle(islem : Islem) : boolean",
-             "+ sonEklenenId() : int",
-             "+ kategorileriListele() : void",
+isl = kutu(60, 360, 480, "Islem", "abstract",
+           ["- sayac : int   {static}",
+            "- id : int",
+            "- aciklama : String",
+            "- tutar : double",
+            "- tarih : LocalDate",
+            "- kategori : Kategori"],
+           ["+ Islem(aciklama, tutar, tarih, kategori)",
+            "        throws GecersizTutarException",
+            "# Islem(aciklama, tutar, tarih, kategori, id)",
+            "+ getId() : int",
+            "+ getAciklama() : String",
+            "+ getTutar() : double",
+            "+ getTarih() : String",
+            "+ getTarihDegeri() : LocalDate",
+            "+ getKategori() : Kategori",
+            "+ setAciklama(aciklama) : void   {final}",
+            "+ setTutar(tutar) : void   {final}",
+            "        throws GecersizTutarException",
+            "+ setTarih(tarih) : void   {final}",
+            "+ butceEtkisi() : double   {abstract}",
+            "+ tip() : String   {abstract}",
+            "+ compareTo(diger : Islem) : int",
+            "+ ayDegeri() : YearMonth",
+            "+ raporSatiri() : String",
+            "+ dosyaSatiri() : String",
+            "+ ekAlan() : String   {protected}",
+            "+ toString() : String",
+            "+ paraYaz(deger) : String   {static}",
+            "# tarihCoz(tarih) : LocalDate   {static}",
+            "# temizle(metin) : String   {static}"])
+
+gel = kutu(580, 360, 360, "Gelir", None,
+           ["- kaynak : String"],
+           ["+ Gelir(aciklama, tutar, tarih, kategori,",
+            "        kaynak) throws GecersizTutarException",
+            "+ Gelir(..., kaynak, id)",
+            "+ getKaynak() : String",
+            "+ butceEtkisi() : double",
+            "+ tip() : String",
+            "+ ekAlan() : String   {protected}",
+            "+ toString() : String"])
+
+gid = kutu(580, 560, 360, "Gider", None,
+           ["- odeme : String"],
+           ["+ Gider(aciklama, tutar, tarih, kategori,",
+            "        odeme) throws GecersizTutarException",
+            "+ Gider(..., odeme, id)",
+            "+ getOdeme() : String",
+            "+ butceEtkisi() : double",
+            "+ tip() : String",
+            "+ ekAlan() : String   {protected}",
+            "+ toString() : String"])
+
+sab = kutu(980, 560, 390, "SabitGider", None,
+           ["- gun : int"],
+           ["+ SabitGider(aciklama, tutar, tarih, kategori,",
+            "             odeme) throws GecersizTutarException",
+            "+ SabitGider(..., odeme, gun)",
+            "+ SabitGider(..., odeme, gun, id)",
+            "+ getGun() : int",
+            "+ tip() : String",
+            "+ ekAlan() : String   {protected}",
+            "+ toString() : String"])
+
+# ------------------------------------------------------------------ exception
+gt = kutu(1500, 105, 270, "GecersizTutarException", None,
+          [],
+          [["+ GecersizTutarException(", "        mesaj : String)"]])
+
+kb = kutu(1790, 105, 270, "KayitBulunamadiException", None,
+          [],
+          [["+ KayitBulunamadiException(", "        mesaj : String)"]])
+
+# ------------------------------------------------------------------ service
+serv = kutu(1500, 272, 560, "ButceService", None,
+            ["- DOSYA : String   {static}",
+             "- AY_BICIM : DateTimeFormatter   {static}",
+             "- VARSAYILAN_AY : YearMonth   {static}",
+             "- hesap : ButceHesabi",
+             "- islemler : ArrayList<Islem>",
+             "- kategoriler : HashMap<String, Kategori>",
+             "- atlananSatir : int"],
+            ["+ ButceService(hesap : ButceHesabi)",
+             "+ getIslemler() : ArrayList<Islem>",
+             "+ kategoriYokMu() : boolean",
+             "+ getAtlananSatir() : int",
+             "- anahtar(ad : String) : String",
+             "+ kategoriEkle(k : Kategori) : void",
              "+ kategoriBul(ad : String) : Kategori",
-             "+ getKategoriSayisi() : int",
+             "+ islemEkle(i : Islem) : void",
+             "+ islemSil(id : int) : void   {throws KayitBulunamadiException}",
              "+ tumIslemleriListele() : void",
+             "+ kategorileriListele() : void",
              "+ toplamGelir() : double",
              "+ toplamGider() : double",
-             "+ toplamGider(ay : YearMonth) : double",
              "+ netBakiye() : double",
-             "+ tipAnalizi() : void",
+             "+ sonAy() : String",
+             "- ayCoz(ay : String) : YearMonth",
+             "+ aylikGider(ay : String) : double",
              "+ butceOzeti() : void",
-             "+ getSeciliAy() : YearMonth",
-             "+ seciliAyAyarla(metin : String) : boolean",
-             "+ enSonAyiSec() : void"])
+             "+ tipAnalizi() : void",
+             "+ sirala(tutaraGore : boolean) : ArrayList<Islem>",
+             "+ kategoriOzeti() : HashMap<String, Double>",
+             "+ aylikRapor(ay : String) : ArrayList<String>",
+             "+ yukle() : boolean",
+             "- islemSatiriOlustur(parca : String[]) : void",
+             "+ kaydet() : boolean"])
 
-mai = kutu(860, 656, 680, "Main", None,
+# ------------------------------------------------------------------ app
+mai = kutu(60, 920, 820, "Main", None,
            [],
            ["+ main(args : String[]) : void   {static}",
-            "- ornekVerileriYukle(servis) : void   {static}",
-            "- gelirEkle(servis, giris) : void   {static}",
-            "- giderEkle(servis, giris) : void   {static}",
-            "- satirOku(giris) : String   {static}",
-            "- metindenSayi(metin) : double   {static}",
-            "- aySec(servis, giris) : void   {static}",
-            "- menuYazdir() : void   {static}"])
+            "- satir(g : Scanner) : String   {static}",
+            "- sil(servis : ButceService, g : Scanner) : void   {static}",
+            "- rapor(servis : ButceService, g : Scanner) : void   {static}",
+            "- tutarCoz(metin : String) : double   {static}",
+            "- ekle(servis : ButceService, g : Scanner, gelirMi : boolean) : void   {static}",
+            "- ornekVerileriYukle(servis : ButceService) : void   {static}"])
 
 # ------------------------------------------------------------------ oklar
-ok([(220, 580), (220, 562), (265, 562), (265, isle["y"] + isle["h"])], "kalinim")
-ok([(550, 580), (550, 546), (330, 546), (330, isle["y"] + isle["h"])], "kalinim")
-ok([(550, 860), (550, gid["y"] + gid["h"])], "kalinim")
+# kalitim: bos ucgen ok
+ok([(580, 430), (540, 430)], "kalinim")
+ok([(580, 640), (540, 640)], "kalinim")
+ok([(980, 646), (940, 646)], "kalinim")
 
-ok([(470, 220), (430, 220)], "iliski")
-yazi(459, 213, "1")
-yazi(433, 213, "*")
+# arayuz uygulama: kesikli cizgi, bos ucgen ok
+ok([(150, 360), (150, 191)], "uygulama")
+ok([(405, 360), (405, 191)], "uygulama")
 
-ok([(860, 160), (770, 160)], "iliski")
-yazi(775, 153, "1")
-yazi(838, 153, "*")
+# iliskilendirme: duz cizgi, uclarda cokluk
+ok([(930, 283), (930, 340), (470, 340), (470, 360)], "iliski")
+yazi(938, 300, "1")
+yazi(478, 352, "*")
 
-ok([(860, 400), (430, 400)], "iliski")
-yazi(760, 393, "*")
+ok([(1430, 300), (1460, 300), (1460, 500), (1500, 500)], "iliski")
+yazi(1436, 293, "1")
+yazi(1468, 492, "1")
 
-ok([(1540, 500), (1600, 500), (1600, 1155), (220, 1155), (220, hes["y"] + hes["h"])], "iliski")
-yazi(200, 1149, "*")
+ok([(540, 820), (1460, 820), (1460, 540), (1500, 540)], "iliski")
+yazi(548, 812, "*")
+yazi(1482, 532, "1")
 
-ok([(1210, 656), (1210, serv["y"] + serv["h"])], "bagimlilik", kesikli=True)
+# bagimlilik: kesikli cizgi, acik ok
+ok([(1775, 272), (1775, 201)], "bagimlilik", kesikli=True)
+ok([(880, 990), (1440, 990), (1440, 640), (1500, 640)], "bagimlilik", kesikli=True)
 
 # ------------------------------------------------------------------ aciklama
-parcalar.append('<rect x="830" y="890" width="620" height="205" fill="#fdfbf3" '
+parcalar.append('<rect x="20" y="1130" width="2060" height="190" fill="#fdfbf3" '
                 'stroke="#8a6d3b" stroke-width="1.2" stroke-dasharray="5 4"/>')
-baslik(850, 916, "Okuma anahtarı", 12)
-yazi(850, 940, "- private      + public      {static} sınıfa ait")
-yazi(850, 962, "italik ad ve <<abstract>> : soyut sınıf ve soyut metot")
-yazi(850, 984, "içi boş üçgen ok : kalıtım (extends)")
-yazi(850, 1006, "kesikli ok : bağımlılık, bir sınıf diğerini kullanıyor")
-yazi(850, 1028, "düz çizgi : ilişkilendirme, uçlardaki sayılar çokluk")
-yazi(850, 1056, "Islem soyut olduğu için doğrudan nesnesi üretilemez.", 10, 'font-style="italic"')
-yazi(850, 1076, "Islem[] dizisi Gelir, Gider ve SabitGider nesnelerini birlikte tutar.", 10, 'font-style="italic"')
+baslik(40, 1158, "Okuma anahtarı", 12)
+yazi(40, 1182, "- private      + public      # protected      {static} sınıfa ait      {abstract} gövdesi alt sınıfta")
+yazi(40, 1204, "italik ad ve <<abstract>> / <<interface>> : soyut sınıf ve arayüz")
+yazi(40, 1226, "kesikli çizgi + içi boş üçgen : arayüz uygulama (implements)")
+yazi(40, 1248, "düz çizgi + içi boş üçgen : kalıtım (extends)")
+yazi(40, 1270, "kesikli çizgi + açık ok : bağımlılık, bir sınıf diğerini kullanıyor")
+yazi(40, 1292, "düz çizgi : ilişkilendirme, uçlardaki sayılar çokluk (1 - 1, 1 - *)")
+yazi(1140, 1158, "Islem soyut olduğu için doğrudan nesnesi üretilemez.", 10, 'font-style="italic"')
+yazi(1140, 1180, "ArrayList<Islem> içinde Gelir, Gider ve SabitGider birlikte tutulur.", 10, 'font-style="italic"')
+yazi(1140, 1202, "GecersizTutarException: Islem.setTutar fırlatır.", 10, 'font-style="italic"')
+yazi(1140, 1224, "KayitBulunamadiException: ButceService.islemSil fırlatır.", 10, 'font-style="italic"')
+yazi(1140, 1246, "ButceService, data/islemler.txt dosyasını yukle ve kaydet metotlarıyla okur ve yazar; id alanı dosyada saklanır.", 10, 'font-style="italic"')
+yazi(1140, 1268, "Kategori ve ButceHesabi, Islem ve ButceService ile ilişkilidir.", 10, 'font-style="italic"')
+yazi(1140, 1290, "Dosya işlemleri ayrı sınıf değildir, ButceService içindedir.", 10, 'font-style="italic"')
 
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">\n'
        '<rect width="%d" height="%d" fill="#ffffff"/>\n%s\n</svg>'

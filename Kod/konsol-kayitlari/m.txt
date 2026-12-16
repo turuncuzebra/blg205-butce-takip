@@ -1,0 +1,16 @@
+Veri dosyasi bulunamadi, ornek veriler yuklendi.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 1
+------- KAYITLI ISLEMLER -------
+#1 | 01.11.2026 | Gelir | Proje geliri | +32000.00 TL | Maas (GELIR) | Kaynak: Serbest
+#2 | 05.11.2026 | Gelir | Burs | +6000.00 TL | Burs (GELIR) | Kaynak: Burs
+#3 | 05.11.2026 | Sabit Gider | Ev kirasi | -12500.00 TL | Kira (GIDER) | Odeme: Havale | Her ayin 5. gunu
+#4 | 10.11.2026 | Sabit Gider | Internet faturasi | -650.00 TL | Fatura (GIDER) | Odeme: Otomatik odeme | Her ayin 10. gunu
+#5 | 12.11.2026 | Gider | Market alisverisi | -2450.00 TL | Market (GIDER) | Odeme: Kredi karti
+#6 | 14.11.2026 | Gider | Java kitabi | -580.00 TL | Market (GIDER) | Odeme: Nakit
+Toplam kayit: 6
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 0
+Kayitlar dosyaya kaydedildi. Program kapatiliyor.

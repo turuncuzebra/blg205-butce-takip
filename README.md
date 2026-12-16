@@ -5,9 +5,10 @@ Cengiz Kılıç, 251205027
 İstanbul Rumeli Üniversitesi, Yapay Zekâ ve Makine Öğrenmesi
 
 Konsol tabanlı, veritabanı kullanmayan, verisini metin dosyasında tutan bir bütçe
-takip uygulaması. Saf Java, harici kütüphane yok.
+takip uygulaması. Saf Java, çalışan kodda harici kütüphane yok. Kod 11 dosya, 4 paket
+ve 877 satırdır. Sınıf ve metotlar kısa Javadoc yorumlarıyla açıklanmıştır.
 
-**Depo:** https://github.com/gecekargosu/blg205-butce-takip
+**Depo:** https://github.com/turuncuzebra/blg205-butce-takip
 
 ## Ekran görüntüleri
 
@@ -19,73 +20,108 @@ Bütçe özeti ve işlem türü analizi:
 
 ![Bütçe özeti](00_Kapak/ekran/ekran2.png)
 
-Hatalı tutar girişinde doğrulama, kayıt eklenmez:
+Hatalı tutar girişinde özel istisna yakalanır, kayıt eklenmez:
 
 ![Hatalı tutar](00_Kapak/ekran/ekran3.png)
+
+Tutara göre sıralı listeleme:
+
+![Sıralı liste](00_Kapak/ekran/ekran4.png)
 
 ## Durum
 
 | Aşama | Tarih | Durum |
 |---|---|---|
-| Ara teslim (UML, iskelet kod, kalan işler planı) | 22 Kasım 2026 | Tamamlandı |
-| Final teslimi | 18 Aralık 2026 | Devam ediyor |
-| Sunum | 23 Aralık 2026 | Bekliyor |
+| Ara teslim (UML, iskelet kod, kalan işler planı) | 16 Kasım 2026 | Tamamlandı |
+| Final teslimi | 18 Aralık 2026 | Tamamlandı |
+| Sunum | 23 Aralık 2026 | Hazır |
 
 ## Klasör yapısı
 
 ```
-Rapor.pdf            ara teslim raporu, 14 sayfa
-README.txt           derleme ve çalıştırma talimatları
-UML/                 UML sınıf diyagramı (pdf iki sayfa, png, svg, üreteç betiği)
-Kod/src/             java kaynak kodları, 8 dosya, 3 paket
+Rapor.pdf            final raporu, kapak ve ekler hariç 15 içerik sayfası,
+                     Ek A UML ve Ek B konsol çıktıları
+Sunum.pptx           on slaytlık sunum (16:9)
+README.txt           derleme, çalıştırma ve test talimatları
+UML/                 UML sınıf diyagramı (pdf, png, svg, üreteç betiği)
+Kod/src/             java kaynak kodları, 11 dosya, 4 paket, 877 satır
+Kod/data/            örnek veri dosyası, islemler.txt
 Kod/javadoc/         sınıf ve metot belgeleri (index.html)
 Kod/konsol-kayitlari/ rapora giren gerçek çalışma çıktıları
-Kalan_Isler/         çalışma takvimi (pdf ve xlsx)
+test/                JUnit testleri (ButceServiceTest.java, 15 test)
+Sunum/               konuşma metni ve soru cevap listesi
 00_Kapak/            rapor üreteçleri, terminal görüntüleme betiği ve
-                     ekran görüntüleri (ekran/ klasörü, pakete girmez)
+                     ekran görüntüleri (ekran/ klasörü)
+Kalan_Isler/         ara teslim çalışma takvimi
 ```
+
+Teslim ZIP'i yönergedeki düzene göre kökte `src/`, `data/`, `README.txt`,
+`UML.png`, `UML.pdf`, `Rapor.pdf`, `Sunum.pptx` ve `javadoc/` içerir.
+Test klasörü ve `.md` belgeler ayrıca depoda bulunur.
 
 ## Derleme ve çalıştırma
 
+Bu sürüm JDK 25 ve Temurin JDK 17.0.21.1 ile derlenip çalıştırıldı. 64 kullanıcı senaryosu ve 15 JUnit testi iki sürümde de geçti.
+
 ```
 cd Kod
-javac -encoding UTF-8 -d build src/model/*.java src/service/*.java src/app/*.java
+javac -encoding UTF-8 -d build src/model/*.java src/exception/*.java src/service/*.java src/app/*.java
 java -cp build app.Main
+```
+
+Paketteki ZIP düzeninde aynı komutlar `src` ve `data` klasörlerinin bulunduğu
+kökte çalıştırılır. `data/islemler.txt` yolu çalışma klasörüne göredir; programı
+bu kökten çalıştırın.
+
+## Testler
+
+JUnit 5 testleri `test/ButceServiceTest.java` dosyasındadır, 15 test vardır.
+Test kütüphanesi yalnızca test içindir, uygulama çalışırken kullanılmaz.
+
+```
+cd BLG205_Final_Proje
+javac -encoding UTF-8 -d Kod/build src/model/*.java src/exception/*.java src/service/*.java src/app/*.java
+javac -encoding UTF-8 -cp "Kod/build;test/lib/junit-platform-console-standalone-1.11.4.jar" -d test/build test/ButceServiceTest.java
+java -jar test/lib/junit-platform-console-standalone-1.11.4.jar execute -cp "Kod/build;test/build" --scan-class-path
 ```
 
 ## Sınıflar
 
-`model` paketi: Islem (soyut), Gelir, Gider, SabitGider, Kategori, ButceHesabi
-`service` paketi: ButceService
+`model` paketi: Islem (soyut), Gelir, Gider, SabitGider, Kategori, ButceHesabi, Raporlanabilir
+`exception` paketi: GecersizTutarException, KayitBulunamadiException
+`service` paketi: ButceService (hesaplama, raporlar ve dosya işlemleri)
 `app` paketi: Main
 
 Kalıtım zinciri üç seviyeli: Islem → Gider → SabitGider.
 
-## Tamamlanan özellikler
+## Özellikler
 
-- Sekiz sınıf, üç paket, bütün alanlar private
-- Doğrulamalı setter metotları, geçersiz değer eski değeri koruyor
-- Otomatik sıra numarası için static sayaç
-- Soyut sınıf ve iki soyut metot, alt sınıflarda ezilmiş
-- Üst sınıf türünden dizi ile çok biçimlilik
-- Menü, işlem listesi, bütçe özeti, işlem türü analizi, ay filtresi
-- Gelir ve gider ekleme akışları, tarih ve kategori doğrulaması
-- Hatalı girişte çökmeme
-
-## Sıradaki özellikler
-
-| Özellik | Hafta | Planlanan tarih |
-|---|---|---|
-| Arayüz ve Comparable | 9 | 24-30 Kasım |
-| Özel istisna ve try-catch | 10 | 24-30 Kasım |
-| ArrayList, HashMap, Repository<T> | 11-12 | 1-7 Aralık |
-| Dosya işlemleri | 13 | 1-7 Aralık |
-| Lambda ve Stream raporları | 15 | 8-14 Aralık |
-| JUnit testleri | 12 | 8-17 Aralık |
+- 11 dosya (10 sınıf, 1 arayüz), 4 paket, 877 satır (668 çalışan kod, 101 açıklama, 108 boş),
+  bütün alanlar private
+- Doğrulamalı ve final setter metotları, geçersiz tutarda özel istisna
+- Tarih LocalDate, ay bilgisi YearMonth ile tutulur; 31.02.2026 gibi tarihler reddedilir
+- Otomatik sıra numarası için static sayaç, static para biçimleme metodu; başarısız ekleme ve bozuk dosya satırı numara tüketmez
+- Kayıt numarası dosyaya yazılır, açılışta korunur; sayaç en büyük geçerli numaradan devam eder, sayaç sınırında yeni kayıt reddedilir
+- Windows konsolunda Türkçe giriş konsolun kodlamasıyla okunur, yönlendirilmiş akışta her zaman UTF-8 kullanılır
+- Soyut sınıf ve iki soyut metot, alt sınıflarda ezilmiş; dosya satırı da çok biçimli üretilir
+- Üst sınıf türünden liste ile çok biçimlilik
+- Raporlanabilir arayüzü ve Comparable ile sıralama, Comparator ile tutara göre sıralama
+- GecersizTutarException ve KayitBulunamadiException, try-catch blokları
+- ArrayList ve HashMap ile kayıt ve kategori yönetimi
+- Kategori türü ile işlem türü uyumu serviste denetlenir, dosyadan yüklemede de geçerlidir
+- Dosya işlemleri: data/islemler.txt, dosya yoksa çökmeden örnek veri, UTF-8 BOM ve
+  bozuk satır dayanıklılığı, atlanan satır sayısı uyarısı
+- Tutar girişinde virgül ondalık, nokta + üç haneli kalıp binlik ayırıcı sayılır (1.500 → 1500)
+- Gider eklerken "Sabit gider mi?" sorusuyla SabitGider nesnesi oluşturulur, gün tarihten alınır
+- Aylık raporda ay biçimi MM.yyyy olarak doğrulanır
+- Lambda ve Stream ile toplam, filtre, sıralama, kategori özeti, aylık rapor
+- Menü: listeleme, bütçe özeti, tür analizi, gelir ve gider ekleme, kayıt silme,
+  sıralı listeleme, iki rapor, çıkışta kaydetme
+- Javadoc belgeleri, 15 JUnit testi ve Git üzerinde düzenli commit geçmişi
 
 ## Notlar
 
-- Kod, dersin ilk on haftasında işlenen konularla sınırlı tutuldu. Sonraki konular
-  işlendikçe eklenecek, böylece sunumda her satır açıklanabiliyor.
 - Kaynak dosyalar ASCII tutuldu, belgeler tam Türkçe karakter kullanır.
-- Yapay zekâ kullanımı raporun 9.1 bölümünde açıklanmıştır.
+- Yapay zekâ kullanımı raporun 9.1 bölümünde araç ve bölüm bazında açıklanmıştır.
+- Hocanın sınıf grubundaki yazılı duyurusuna göre demo videosu istenmiyor.
+  Sunum sözlü yapılacak.

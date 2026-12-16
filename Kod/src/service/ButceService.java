@@ -1,280 +1,270 @@
 package service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
-
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.stream.Collectors;
+import exception.GecersizTutarException;
+import exception.KayitBulunamadiException;
 import model.ButceHesabi;
 import model.Gelir;
 import model.Gider;
 import model.Islem;
 import model.Kategori;
+import model.Raporlanabilir;
 import model.SabitGider;
 
-/**
- * Is mantiginin toplandigi sinif. Main icine tek satir is mantigi yazmadim,
- * cunku yonerge is mantigini tek sinifa toplayan projelere tasarim puani vermiyor.
- *
- * Kayitlar su an sabit boyutlu dizide tutuluyor. Bu bilincli bir tercih,
- * cunku ArrayList konusu henuz islenmedi. Hafta 11'den sonra ArrayList'e
- * cevrilecek, metot imzalari ayni kalacagi icin disaridan bir sey degismeyecek.
-  *
-  * @author Cengiz Kilic
- */
+/** ButceService: hesaplama, listeler, raporlar ve dosya islemleri. */
 public class ButceService {
-
+    private static final String DOSYA = "data/islemler.txt";
+    private static final DateTimeFormatter AY_BICIM =
+            DateTimeFormatter.ofPattern("MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
+    private static final YearMonth VARSAYILAN_AY = YearMonth.of(2026, 11);
     private ButceHesabi hesap;
-    private Islem[] islemler;      // polimorfik dizi, icinde Gelir de Gider de var
-    private int islemSayisi;
-    private Kategori[] kategoriler;
-    private int kategoriSayisi;
-    private YearMonth seciliAy;     // butce ozeti ve limit bu aya gore hesaplanir
+    private ArrayList<Islem> islemler = new ArrayList<>();
+    private HashMap<String, Kategori> kategoriler = new HashMap<>();
+    private int atlananSatir = 0;
 
-    /** Yeni bir ButceService nesnesi olusturur. */
-    public ButceService(ButceHesabi hesap, int kapasite) {
-        this.hesap = hesap;
-        this.islemler = new Islem[kapasite];
-        this.kategoriler = new Kategori[kapasite];
-        this.islemSayisi = 0;
-        this.kategoriSayisi = 0;
-        this.seciliAy = YearMonth.now();
+    /** Servisi verilen hesap bilgisiyle olusturur. */
+    public ButceService(ButceHesabi hesap) { this.hesap = hesap; }
+
+    /** Kayit listesini dondurur. */
+    public ArrayList<Islem> getIslemler() { return islemler; }
+
+    /** Hic kategori yuklu degilse true doner. */
+    public boolean kategoriYokMu() { return kategoriler.isEmpty(); }
+
+    /** Okunamayan dosya satiri sayisini dondurur. */
+    public int getAtlananSatir() { return atlananSatir; }
+
+    /** Kategori adini arama anahtarina cevirir: bosluklari atar, Turkce I harflerini i yapar. */
+    private String anahtar(String ad) {
+        return ad.trim().replace('\u0130', 'i').replace('\u0131', 'i').toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * Ozet ve limit icin kullanilan ayi dondurur.
-     * Acilista sistem tarihi yerine kayitlardaki en son ay secilir, boylece
-     * ornek veri ile yapilan sunumda ozet bos gorunmez.
-     */
-    public YearMonth getSeciliAy() {
-        return seciliAy;
+    /** Kategoriyi anahtariyla sozluge ekler. */
+    public void kategoriEkle(Kategori k) {
+        kategoriler.put(anahtar(k.getAd()), k);
     }
 
-    /**
-     * Ozet ayini degistirir. Metin MM.yyyy biciminde olmali, hatali giris
-     * reddedilir ve eski ay korunur.
-     */
-    public boolean seciliAyAyarla(String metin) {
-        if (metin == null) {
-            return false;
-        }
-        try {
-            seciliAy = YearMonth.parse(metin.trim(),
-                    DateTimeFormatter.ofPattern("MM.uuuu").withResolverStyle(ResolverStyle.STRICT));
-            return true;
-        } catch (DateTimeParseException hata) {
-            return false;
-        }
-    }
-
-    /** Kayitlardaki en son ayi secer, kayit yoksa sistem tarihini kullanir. */
-    public void enSonAyiSec() {
-        YearMonth enSon = null;
-        for (int i = 0; i < islemSayisi; i++) {
-            YearMonth ay = islemler[i].ay();
-            if (enSon == null || ay.isAfter(enSon)) {
-                enSon = ay;
-            }
-        }
-        if (enSon != null) {
-            seciliAy = enSon;
-        }
-    }
-
-    /** Hesap degerini dondurur. */
-    public ButceHesabi getHesap() {
-        return hesap;
-    }
-
-    /** IslemSayisi degerini dondurur. */
-    public int getIslemSayisi() {
-        return islemSayisi;
-    }
-
-    /** Yeni kategoriyi listeye ekler. */
-    public void kategoriEkle(Kategori kategori) {
-        if (kategoriSayisi >= kategoriler.length) {
-            System.out.println("Uyari: kategori kapasitesi doldu.");
-            return;
-        }
-        kategoriler[kategoriSayisi] = kategori;
-        kategoriSayisi = kategoriSayisi + 1;
-    }
-
-    /**
-     * Parametre Islem turunde. Cagirirken Gelir veya Gider gonderiyorum,
-     * Java bunlari otomatik olarak ust tipe ceviriyor. Diziye de ust tipten
-     * girdigi icin cok bicimlilik burada gerceklesiyor.
-     */
-    public boolean islemEkle(Islem islem) {
-        if (islem == null) {
-            System.out.println("Uyari: kayit bos olamaz.");
-            return false;
-        }
-        if (islemSayisi >= islemler.length) {
-            System.out.println("Uyari: islem kapasitesi doldu.");
-            return false;
-        }
-        islemler[islemSayisi] = islem;
-        islemSayisi = islemSayisi + 1;
-        return true;
-    }
-
-    /**
-     * Son eklenen kaydin id numarasini dondurur.
-     * Ekleme ekraninda kullaniciya "#7 numarali kayit eklendi" demek icin.
-     */
-    public int sonEklenenId() {
-        if (islemSayisi == 0) {
-            return 0;
-        }
-        return islemler[islemSayisi - 1].getId();
-    }
-
-    /**
-     * Kayitli kategorileri numarasiyla ekrana yazar.
-     * Kullanici gelir veya gider eklerken bu listeden secim yapiyor.
-     */
-    public void kategorileriListele() {
-        System.out.println("Kategoriler: ");
-        for (int i = 0; i < kategoriSayisi; i++) {
-            System.out.println("  " + kategoriler[i]);
-        }
-    }
-
-    /**
-     * Verilen ada gore kategori arar. Buyuk kucuk harf farki gozetilmez.
-     * Bulunamazsa null doner, cagiran taraf kaydi eklemez.
-     */
+    /** Verilen adda kategori varsa dondurur, yoksa null dondurur. */
     public Kategori kategoriBul(String ad) {
-        if (ad == null) {
-            return null;
+        if (ad == null) return null;
+        return kategoriler.get(anahtar(ad));
+    }
+
+    /** Kaydi turu ile kategorisinin uyumunu kontrol ederek listeye ekler. */
+    public void islemEkle(Islem i) {
+        String beklenenTip = i instanceof Gelir ? "GELIR" : "GIDER";
+        if (!i.getKategori().getTip().equals(beklenenTip)) {
+            throw new IllegalArgumentException("kategori turu islem turune uygun degil.");
         }
-        for (int i = 0; i < kategoriSayisi; i++) {
-            if (kategoriler[i].getAd().equalsIgnoreCase(ad.trim())) {
-                return kategoriler[i];
+        i.getId();
+        islemler.add(i);
+    }
+
+    /** Numarasi verilen kaydi siler, bulamazsa KayitBulunamadiException firlatir. */
+    public void islemSil(int id) throws KayitBulunamadiException {
+        for (Islem i : islemler) {
+            if (i.getId() == id) {
+                islemler.remove(i);
+                return;
             }
         }
-        return null;
+        throw new KayitBulunamadiException("kayit bulunamadi: #" + id);
     }
 
-    /** Kategori sayisini dondurur. */
-    public int getKategoriSayisi() {
-        return kategoriSayisi;
-    }
-
+    /** Butun kayitlari ekrana yazar. */
     public void tumIslemleriListele() {
-        System.out.println("------- KAYITLI ISLEMLER --------------------------------");
-        if (islemSayisi == 0) {
-            System.out.println("Henuz kayit yok.");
-            return;
-        }
-        for (int i = 0; i < islemSayisi; i++) {
-            System.out.println(islemler[i]);   // toString hangi alt sinifsa ona gore calisiyor
-        }
-        System.out.println("--------------------------------------------------------");
-        System.out.println("Toplam kayit: " + islemSayisi);
+        System.out.println("------- KAYITLI ISLEMLER -------");
+        islemler.forEach(System.out::println);
+        System.out.println("Toplam kayit: " + islemler.size());
     }
 
-    /** butceEtkisi arti donen kayitlar gelir. */
+    /** Kategorileri ekrana yazar. */
+    public void kategorileriListele() {
+        System.out.println("Kategoriler:");
+        kategoriler.values().forEach(System.out::println);
+    }
+
+    /** Arti etkili kayitlarin toplamini dondurur. */
     public double toplamGelir() {
-        double toplam = 0;
-        for (int i = 0; i < islemSayisi; i++) {
-            if (islemler[i].butceEtkisi() > 0) {
-                toplam = toplam + islemler[i].butceEtkisi();
-            }
-        }
-        return toplam;
+        return islemler.stream().filter(i -> i.butceEtkisi() > 0)
+                .mapToDouble(Islem::butceEtkisi).sum();
     }
 
-    /** butceEtkisi eksi donen kayitlar gider. Toplami duz sayi olarak donduruyorum. */
+    /** Eksi etkili kayitlarin toplamini duz sayi olarak dondurur. */
     public double toplamGider() {
-        double toplam = 0;
-        for (int i = 0; i < islemSayisi; i++) {
-            if (islemler[i].butceEtkisi() < 0) {
-                toplam = toplam + (-islemler[i].butceEtkisi());
-            }
-        }
-        return toplam;
+        return islemler.stream().filter(i -> i.butceEtkisi() < 0)
+                .mapToDouble(i -> -i.butceEtkisi()).sum();
     }
 
-    /**
-     * Yalnizca verilen aya (MM.yyyy) ait giderleri toplar.
-     * Aylik limit denetimi tum kayitlara degil bu toplama bakmali.
-     */
-    public double toplamGider(YearMonth ay) {
-        double toplam = 0;
-        for (int i = 0; i < islemSayisi; i++) {
-            if (islemler[i].butceEtkisi() < 0 && islemler[i].ay().equals(ay)) {
-                toplam = toplam + (-islemler[i].butceEtkisi());
-            }
-        }
-        return toplam;
-    }
-
-    /** Baslangic bakiye arti gelir eksi gider. */
+    /** Baslangic bakiye ile gelir ve gideri birlestirip net bakiyeyi dondurur. */
     public double netBakiye() {
         return hesap.getBaslangicBakiye() + toplamGelir() - toplamGider();
     }
 
-    /**
-     * Tur bazinda sayim. instanceof ile nesnenin gercek alt tipine bakiyorum.
-     * SabitGider kontrolu once yapiliyor, cunku SabitGider ayni zamanda
-     * bir Gider ve sira ters olursa hepsi gider sayilirdi.
-     */
-    public void tipAnalizi() {
-        int gelirSayisi = 0;
-        int giderSayisi = 0;
-        int sabitSayisi = 0;
-
-        for (int i = 0; i < islemSayisi; i++) {
-            if (islemler[i] instanceof SabitGider) {
-                sabitSayisi = sabitSayisi + 1;
-            } else if (islemler[i] instanceof Gelir) {
-                gelirSayisi = gelirSayisi + 1;
-            } else if (islemler[i] instanceof Gider) {
-                giderSayisi = giderSayisi + 1;
-            }
-        }
-
-        System.out.println("---------------- ISLEM TURU ANALIZI ----------------");
-        System.out.println("Gelir kaydi       : " + gelirSayisi);
-        System.out.println("Gider kaydi       : " + giderSayisi);
-        System.out.println("Sabit gider kaydi : " + sabitSayisi);
-        System.out.println("Toplam            : " + islemSayisi);
+    /** Kayitlardaki en son ayi MM.yyyy biciminde dondurur. */
+    public String sonAy() {
+        YearMonth enSon = islemler.stream()
+                .map(i -> i.ayDegeri())
+                .max(Comparator.naturalOrder())
+                .orElse(VARSAYILAN_AY);
+        return enSon.format(AY_BICIM);
     }
 
-    /** Ozet ekranini yazar. */
-    public void butceOzeti() {
-        double gelir = toplamGelir();
-        double gider = toplamGider();
-        double net = netBakiye();
-
-        System.out.println("------------------- BUTCE OZETI -------------------");
-        System.out.println("Hesap            : " + hesap.toString());
-        System.out.println("Baslangic bakiye :   +" + Islem.paraYaz(hesap.getBaslangicBakiye()) + " TL");
-        System.out.println("Toplam gelir     :  +" + Islem.paraYaz(gelir) + " TL");
-        String giderIsaret = gider > 0 ? "-" : " ";
-        System.out.println("Toplam gider     :  " + giderIsaret + Islem.paraYaz(Math.abs(gider)) + " TL");
-
-        if (net < 0) {
-            System.out.println("Net bakiye       :  -" + Islem.paraYaz(net) + " TL");
-        } else {
-            System.out.println("Net bakiye       :  +" + Islem.paraYaz(net) + " TL");
+    /** Ay metnini YearMonth'a cevirir, gecersizse IllegalArgumentException firlatir. */
+    private YearMonth ayCoz(String ay) {
+        try {
+            return YearMonth.parse(ay.trim(), AY_BICIM);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("ay MM.yyyy biciminde olmali.");
         }
+    }
 
-        String buAy = seciliAy.format(DateTimeFormatter.ofPattern("MM.yyyy"));
-        double buAyGider = toplamGider(seciliAy);
+    /** Verilen ayin gider toplamini dondurur. */
+    public double aylikGider(String ay) {
+        YearMonth ayDegeri = ayCoz(ay);
+        return islemler.stream()
+                .filter(i -> i.ayDegeri().equals(ayDegeri) && i.butceEtkisi() < 0)
+                .mapToDouble(i -> -i.butceEtkisi()).sum();
+    }
 
-        System.out.println("Secili ay        :   " + buAy);
-        String buAyIsaret = buAyGider > 0 ? "-" : " ";
-        System.out.println("Bu ay gider      :  " + buAyIsaret + Islem.paraYaz(Math.abs(buAyGider)) + " TL");
-        System.out.println("Aylik limit      :   " + Islem.paraYaz(hesap.getAylikLimit()) + " TL");
+    /** Butce ozetini ekrana yazar. */
+    public void butceOzeti() {
+        String ay = sonAy();
+        double buAyGider = aylikGider(ay);
+        String limitDurumu = hesap.limitAsildiMi(buAyGider) ? "Sinir asildi" : "Sinir asilmadi";
+        double net = netBakiye();
+        String netMetni = (net < 0 ? "-" : "") + Islem.paraYaz(net);
+        System.out.println("---- BUTCE OZETI ----");
+        System.out.println("Hesap        : " + hesap);
+        System.out.println("Baslangic    : " + Islem.paraYaz(hesap.getBaslangicBakiye()) + " TL");
+        System.out.println("Toplam gelir : " + Islem.paraYaz(toplamGelir()) + " TL");
+        System.out.println("Toplam gider : " + Islem.paraYaz(toplamGider()) + " TL");
+        System.out.println("Net bakiye   : " + netMetni + " TL");
+        System.out.println("Son ay (" + ay + ") gider: " + Islem.paraYaz(buAyGider)
+                + " TL, limit: " + Islem.paraYaz(hesap.getAylikLimit()) + " TL");
+        System.out.println("Limit durumu : " + limitDurumu);
+    }
 
-        if (hesap.limitAsildiMi(buAyGider)) {
-            System.out.println("Limit durumu     : Sinir asildi");
+    /** Islem turlerinin sayisini ekrana yazar. */
+    public void tipAnalizi() {
+        long gelir = islemler.stream().filter(i -> i instanceof Gelir).count();
+        long sabit = islemler.stream().filter(i -> i instanceof SabitGider).count();
+        long gider = islemler.stream().filter(i -> i instanceof Gider && !(i instanceof SabitGider)).count();
+        System.out.println("Gelir: " + gelir + " | Gider: " + gider
+                + " | Sabit gider: " + sabit + " | Toplam: " + islemler.size());
+    }
+
+    /** Kayitlari tarihe veya tutara gore sirali yeni bir listeye kopyalar. */
+    public ArrayList<Islem> sirala(boolean tutaraGore) {
+        if (tutaraGore) {
+            return islemler.stream().sorted(Comparator.comparingDouble(Islem::getTutar).reversed())
+                    .collect(Collectors.toCollection(ArrayList::new));
+        }
+        return islemler.stream().sorted().collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /** Kategori adina gore toplam tutarlari dondurur. */
+    public HashMap<String, Double> kategoriOzeti() {
+        return islemler.stream().collect(Collectors.groupingBy(
+                i -> i.getKategori().getAd(), HashMap::new, Collectors.summingDouble(Islem::getTutar)));
+    }
+
+    /** Verilen ayin kayitlarini tarih sirali rapor satirlari olarak dondurur. */
+    public ArrayList<String> aylikRapor(String ay) {
+        YearMonth ayDegeri = ayCoz(ay);
+        return islemler.stream().filter(i -> i.ayDegeri().equals(ayDegeri)).sorted()
+                .map(Raporlanabilir::raporSatiri).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    /** Dosyadaki kategorileri ve islemleri okur, dosya yoksa false dondurur. */
+    public boolean yukle() {
+        atlananSatir = 0;
+        if (!Files.exists(Path.of(DOSYA))) return false;
+        try {
+            ArrayList<String> satirlar = new ArrayList<>(Files.readAllLines(Path.of(DOSYA)));
+            if (!satirlar.isEmpty() && satirlar.get(0).startsWith("\uFEFF")) {
+                satirlar.set(0, satirlar.get(0).substring(1));
+            }
+            for (String satir : satirlar) {
+                if (satir.isBlank()) continue;
+                try {
+                    String[] parca = satir.split("\\|", -1);
+                    if (parca[0].equals("K")) {
+                        kategoriEkle(new Kategori(parca[1], parca[2]));
+                    } else if (!parca[0].equals("I")) {
+                        atlananSatir++;
+                    }
+                } catch (Exception bozukSatir) {
+                    atlananSatir++;
+                }
+            }
+            for (String satir : satirlar) {
+                if (satir.isBlank()) continue;
+                try {
+                    String[] parca = satir.split("\\|", -1);
+                    if (parca[0].equals("I")) islemSatiriOlustur(parca);
+                } catch (Exception bozukSatir) {
+                    atlananSatir++;
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Uyari: dosya okunamadi.");
+        }
+        return true;
+    }
+
+    /** I satirindan kaydin numarasini, turunu ve alanlarini okuyup nesneyi olusturur. */
+    private void islemSatiriOlustur(String[] parca) throws GecersizTutarException {
+        int id = Integer.parseInt(parca[1]);
+        if (id <= 0 || islemler.stream().anyMatch(mevcut -> mevcut.getId() == id)) {
+            throw new IllegalArgumentException("gecersiz kayit numarasi.");
+        }
+        String tur = parca[2];
+        Kategori kategori = kategoriBul(parca[6]);
+        if (kategori == null) {
+            throw new IllegalArgumentException("kategori bulunamadi.");
+        }
+        double tutar = Double.parseDouble(parca[4]);
+        Islem islem;
+        if (tur.equals("Gelir")) {
+            islem = new Gelir(parca[3], tutar, parca[5], kategori, parca[7], id);
+        } else if (tur.equals("Sabit Gider")) {
+            int gun = Integer.parseInt(parca[8]);
+            islem = new SabitGider(parca[3], tutar, parca[5], kategori, parca[7], gun, id);
+        } else if (tur.equals("Gider")) {
+            islem = new Gider(parca[3], tutar, parca[5], kategori, parca[7], id);
         } else {
-            System.out.println("Limit durumu     : Sinir asilmadi");
+            throw new IllegalArgumentException("bilinmeyen tur.");
+        }
+        islemEkle(islem);
+    }
+
+    /** Kategorileri ve islemleri dosyaya yazar, basariliysa true dondurur. */
+    public boolean kaydet() {
+        ArrayList<String> satirlar = new ArrayList<>();
+        for (Kategori k : kategoriler.values()) {
+            satirlar.add("K|" + k.getAd() + "|" + k.getTip());
+        }
+        for (Islem i : islemler) {
+            satirlar.add(i.dosyaSatiri());
+        }
+        try {
+            Files.createDirectories(Path.of("data"));
+            Files.write(Path.of(DOSYA), satirlar);
+            return true;
+        } catch (IOException e) {
+            System.out.println("Uyari: dosyaya yazilamadi.");
+            return false;
         }
     }
 }

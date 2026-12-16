@@ -1,6 +1,8 @@
 *.zip
+!251205027_Cengiz_Kilic_Yapay_Zeka_ve_Makine_Ogrenmesi.zip
 00_Kapak/_rapor*.html
 00_Kapak/_rapor_ham.pdf
 Kod/build/
+test/build/
 *.class
 _tur_kayitlari/

@@ -1,0 +1,25 @@
+Kayitlar dosyadan yuklendi: 6 kayit.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 8
+1) Kategori ozeti 2) Aylik rapor: 1
+Maas: 32000.00 TL
+Fatura: 650.00 TL
+Burs: 6000.00 TL
+Market: 3030.00 TL
+Kira: 12500.00 TL
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 8
+1) Kategori ozeti 2) Aylik rapor: 2
+Ay (MM.yyyy): 11.2026
+01.11.2026 | Gelir | Proje geliri | +32000.00 TL
+05.11.2026 | Gelir | Burs | +6000.00 TL
+05.11.2026 | Sabit Gider | Ev kirasi | -12500.00 TL
+10.11.2026 | Sabit Gider | Internet faturasi | -650.00 TL
+12.11.2026 | Gider | Market alisverisi | -2450.00 TL
+14.11.2026 | Gider | Java kitabi | -580.00 TL
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 0
+Kayitlar dosyaya kaydedildi. Program kapatiliyor.

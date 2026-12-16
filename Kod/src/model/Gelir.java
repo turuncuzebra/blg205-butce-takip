@@ -1,52 +1,43 @@
 package model;
 
-/**
- * Gelir kaydi. Islem sinifindan tureiyor ve butceye arti yonde etki ediyor.
- * Gelire ozgu tek alan kaynak: maas, burs, proje gibi.
-  *
-  * @author Cengiz Kilic
- */
-public class Gelir extends Islem {
+import exception.GecersizTutarException;
 
+/** Gelir: butceye arti yonde etki eden islem. */
+public class Gelir extends Islem {
     private String kaynak;
 
-    /** Yeni bir Gelir nesnesi olusturur. */
-    public Gelir(String aciklama, double tutar, String tarih, Kategori kategori, String kaynak) {
-        super(aciklama, tutar, tarih, kategori);   // ortak alanlari ust sinif dolduruyor
-        setKaynak(kaynak);
+    /** Gelir kaydini olusturur, kaynak bos olamaz. */
+    public Gelir(String aciklama, double tutar, String tarih, Kategori kategori, String kaynak)
+            throws GecersizTutarException {
+        this(aciklama, tutar, tarih, kategori, kaynak, 0);
     }
 
-    /** Kaynak degerini dondurur. */
-    public String getKaynak() {
-        return kaynak;
-    }
-
-    /** Kaynak bos birakilamaz. */
-    public void setKaynak(String kaynak) {
-        if (kaynak == null || kaynak.trim().equals("")) {
-            System.out.println("Uyari: gelir kaynagi bos olamaz, eski deger korundu.");
-            return;
+    /** Dosyadan yuklemede kaydin numarasini da kullanir. */
+    public Gelir(String aciklama, double tutar, String tarih, Kategori kategori, String kaynak, int id)
+            throws GecersizTutarException {
+        super(aciklama, tutar, tarih, kategori, id);
+        if (kaynak == null || kaynak.trim().isEmpty()) {
+            throw new IllegalArgumentException("kaynak bos olamaz.");
         }
-        this.kaynak = kaynak;
+        this.kaynak = kaynak.trim();
     }
 
-    /**
-     * Gelir butceyi artirir. Bu yuzden tutar oldugu gibi donuyor.
-     * Ayni metot Gider sinifinda eksi donuyor, cok bicimlilik burada gorunuyor.
-     */
+    /** Gelirin butceye katkisi tutar kadardir. */
     @Override
-    public double butceEtkisi() {
-        return getTutar();
-    }
+    public double butceEtkisi() { return getTutar(); }
 
-    /** Ekranda yazilan islem turu. */
+    /** Islem turunu dondurur. */
     @Override
-    public String tip() {
-        return "Gelir";
-    }
+    public String tip() { return "Gelir"; }
 
-    // Ust sinifin satirini alip sonuna kaynagi ekliyorum.
-    /** Nesnenin ekranda gorunen metin karsiligini dondurur. */
+    /** Gelir kaynagini dondurur. */
+    public String getKaynak() { return kaynak; }
+
+    /** Kaynagi dosya satirina ekler. */
+    @Override
+    protected String ekAlan() { return "|" + temizle(kaynak); }
+
+    /** Geliri ekran icin okunur metne cevirir. */
     @Override
     public String toString() {
         return super.toString() + " | Kaynak: " + kaynak;

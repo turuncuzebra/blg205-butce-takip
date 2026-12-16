@@ -1,47 +1,50 @@
 package model;
 
-/**
- * Her ay tekrarlayan gider. Gider sinifindan tureiyor.
- * Boylece kalitim hiyerarsisi uc seviye oluyor: Islem, Gider, SabitGider.
- * Ek olarak odeme gununu tutuyor, ornek kira her ayin 5. gunu.
-  *
-  * @author Cengiz Kilic
- */
+import exception.GecersizTutarException;
+
+/** SabitGider: her ay ayni gunde tekrarlayan gider. */
 public class SabitGider extends Gider {
+    private int gun;
 
-    private int odemeGunu;   // 1 ile 31 arasi
-
-    /** Yeni bir SabitGider nesnesi olusturur. */
-    public SabitGider(String aciklama, double tutar, String tarih, Kategori kategori,
-                      String odemeYontemi, int odemeGunu) {
-        super(aciklama, tutar, tarih, kategori, odemeYontemi, true);   // sabit giderler zorunludur
-        setOdemeGunu(odemeGunu);
+    /** Sabit gideri olusturur, odeme gununu tarihten alir. */
+    public SabitGider(String aciklama, double tutar, String tarih, Kategori kategori, String odeme)
+            throws GecersizTutarException {
+        this(aciklama, tutar, tarih, kategori, odeme, tarihCoz(tarih).getDayOfMonth());
     }
 
-    /** OdemeGunu degerini dondurur. */
-    public int getOdemeGunu() {
-        return odemeGunu;
+    /** Sabit gideri olusturur, odeme gununun tarihle ayni oldugunu dogrular. */
+    public SabitGider(String aciklama, double tutar, String tarih, Kategori kategori, String odeme, int gun)
+            throws GecersizTutarException {
+        this(aciklama, tutar, tarih, kategori, odeme, gun, 0);
     }
 
-    /** Ayin gunu 1 ile 31 arasinda olmali. */
-    public void setOdemeGunu(int odemeGunu) {
-        if (odemeGunu < 1 || odemeGunu > 31) {
-            System.out.println("Uyari: odeme gunu 1 ile 31 arasinda olmali, eski deger korundu.");
-            return;
+    /** Dosyadan yuklemede kaydin numarasini da kullanir. */
+    public SabitGider(String aciklama, double tutar, String tarih, Kategori kategori, String odeme,
+            int gun, int id) throws GecersizTutarException {
+        super(aciklama, tutar, tarih, kategori, odeme, id);
+        if (gun < 1 || gun > 31) {
+            throw new IllegalArgumentException("odeme gunu 1-31 arasi olmali.");
         }
-        this.odemeGunu = odemeGunu;
+        if (gun != tarihCoz(tarih).getDayOfMonth()) {
+            throw new IllegalArgumentException("odeme gunu tarihteki gunle ayni olmali.");
+        }
+        this.gun = gun;
     }
 
-    // Ust siniftaki etiketi degistiriyor, ekranda "Sabit Gider" yazacak.
-    /** Ekranda yazilan islem turu. */
+    /** Odeme gununu dondurur. */
+    public int getGun() { return gun; }
+
+    /** Islem turunu dondurur. */
     @Override
-    public String tip() {
-        return "Sabit Gider";
-    }
+    public String tip() { return "Sabit Gider"; }
 
-    /** Nesnenin ekranda gorunen metin karsiligini dondurur. */
+    /** Odeme yontemi ve gunu dosya satirina ekler. */
+    @Override
+    protected String ekAlan() { return "|" + temizle(getOdeme()) + "|" + gun; }
+
+    /** Sabit gideri ekran icin okunur metne cevirir. */
     @Override
     public String toString() {
-        return super.toString() + " | Her ayin " + odemeGunu + ". gunu";
+        return super.toString() + " | Her ayin " + gun + ". gunu";
     }
 }

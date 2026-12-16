@@ -1,66 +1,45 @@
 package model;
 
-/**
- * Gider kaydi. Islem sinifindan tureiyor ve butceye eksi yonde etki ediyor.
- * Odeme yontemi ve zorunlu olup olmadigi gidere ozgu alanlar.
-  *
-  * @author Cengiz Kilic
- */
+import exception.GecersizTutarException;
+
+/** Gider: butceye eksi yonde etki eden islem. */
 public class Gider extends Islem {
+    private String odeme;
 
-    private String odemeYontemi;
-    private boolean zorunluMu;
-
-    /** Yeni bir Gider nesnesi olusturur. */
-    public Gider(String aciklama, double tutar, String tarih, Kategori kategori,
-                 String odemeYontemi, boolean zorunluMu) {
-        super(aciklama, tutar, tarih, kategori);
-        setOdemeYontemi(odemeYontemi);
-        this.zorunluMu = zorunluMu;
+    /** Gider kaydini olusturur, odeme yontemi bos olamaz. */
+    public Gider(String aciklama, double tutar, String tarih, Kategori kategori, String odeme)
+            throws GecersizTutarException {
+        this(aciklama, tutar, tarih, kategori, odeme, 0);
     }
 
-    /** OdemeYontemi degerini dondurur. */
-    public String getOdemeYontemi() {
-        return odemeYontemi;
-    }
-
-    /** Giderin zorunlu olup olmadigini soyler. */
-    public boolean isZorunluMu() {
-        return zorunluMu;
-    }
-
-    /** OdemeYontemi degerini dogrulayarak atar. */
-    public void setOdemeYontemi(String odemeYontemi) {
-        if (odemeYontemi == null || odemeYontemi.trim().equals("")) {
-            System.out.println("Uyari: odeme yontemi bos olamaz, eski deger korundu.");
-            return;
+    /** Dosyadan yuklemede kaydin numarasini da kullanir. */
+    public Gider(String aciklama, double tutar, String tarih, Kategori kategori, String odeme, int id)
+            throws GecersizTutarException {
+        super(aciklama, tutar, tarih, kategori, id);
+        if (odeme == null || odeme.trim().isEmpty()) {
+            throw new IllegalArgumentException("odeme yontemi bos olamaz.");
         }
-        this.odemeYontemi = odemeYontemi;
+        this.odeme = odeme.trim();
     }
 
-    /** ZorunluMu degerini dogrulayarak atar. */
-    public void setZorunluMu(boolean zorunluMu) {
-        this.zorunluMu = zorunluMu;
-    }
-
-    /**
-     * Gider butceyi azaltir, bu yuzden tutar eksi olarak donuyor.
-     * Gelir sinifinda ayni metot arti donuyor.
-     */
+    /** Giderin butceye etkisi tutarin eksisidir. */
     @Override
-    public double butceEtkisi() {
-        return -getTutar();
-    }
+    public double butceEtkisi() { return -getTutar(); }
 
-    /** Ekranda yazilan islem turu. */
+    /** Islem turunu dondurur. */
     @Override
-    public String tip() {
-        return "Gider";
-    }
+    public String tip() { return "Gider"; }
 
-    /** Nesnenin ekranda gorunen metin karsiligini dondurur. */
+    /** Odeme yontemini dondurur. */
+    public String getOdeme() { return odeme; }
+
+    /** Odeme yontemini dosya satirina ekler. */
+    @Override
+    protected String ekAlan() { return "|" + temizle(odeme); }
+
+    /** Gideri ekran icin okunur metne cevirir. */
     @Override
     public String toString() {
-        return super.toString() + " | Odeme: " + odemeYontemi;
+        return super.toString() + " | Odeme: " + odeme;
     }
 }

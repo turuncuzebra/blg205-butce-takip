@@ -1,38 +1,21 @@
+Kayitlar dosyadan yuklendi: 6 kayit.
 
-=======================================================
-     KISISEL GELIR GIDER VE BUTCE TAKIP SISTEMI
-=======================================================
-1) Tum islemleri listele
-2) Butce ozeti
-3) Islem turu analizi
-4) Yeni gelir ekle
-5) Yeni gider ekle
-6) Ozet ayini sec (MM.yyyy)
-0) Cikis
-Seciminiz: 5
------------------- YENI GIDER ------------------
-Kategoriler: 
-  1 - Maas (GELIR)
-  2 - Burs (GELIR)
-  3 - Kira (GIDER)
-  4 - Fatura (GIDER)
-  5 - Market (GIDER)
-Aciklama       : Kirtasiye
-Tutar (TL)     : 350
-Tarih          : 13.11.2026
-Kategori adi   : Market
-Odeme yontemi  : Nakit
-Kayit eklendi. Numara: #7
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 4
+--- YENI GELIR ---
+Kategoriler:
+Fatura (GIDER)
+Market (GIDER)
+Maas (GELIR)
+Burs (GELIR)
+Kira (GIDER)
+Aciklama: Deneme kaydi
+Tutar: 0
+Tarih (gg.aa.yyyy): 13.11.2026
+Kategori adi: Maas
+Kaynak: Serbest
+Hata: tutar sifir veya eksi olamaz. Kayit eklenmedi.
 
-=======================================================
-     KISISEL GELIR GIDER VE BUTCE TAKIP SISTEMI
-=======================================================
-1) Tum islemleri listele
-2) Butce ozeti
-3) Islem turu analizi
-4) Yeni gelir ekle
-5) Yeni gider ekle
-6) Ozet ayini sec (MM.yyyy)
-0) Cikis
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
 Seciminiz: 0
-Program kapatiliyor.
+Kayitlar dosyaya kaydedildi. Program kapatiliyor.
