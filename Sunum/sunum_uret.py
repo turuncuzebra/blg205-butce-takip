@@ -207,7 +207,7 @@ metin(s, 0.55, 5.18, 6.0, 1.2, [
 metin(s, 6.83, 4.78, 6.0, 0.35, "Kapsam", 15, BORDO, True)
 metin(s, 6.83, 5.18, 6.0, 1.2, [
     "10 işlev: ekle, listele, sil, sırala, özet, analiz, 2 rapor, dosya",
-    "11 dosya (10 sınıf, 1 arayüz), 4 paket, 877 satır",
+    "11 dosya (10 sınıf, 1 arayüz), 4 paket, 881 satır",
     "Harici kütüphane yok, veritabanı yok",
     "Tek kullanıcı, konsol arayüz, Türk lirası",
 ], 13.5, KOYU, aralik=3)
@@ -277,7 +277,7 @@ public class SabitGider extends Gider {     // uc seviye kalitim
     @Override public String tip() { return "Sabit Gider"; }
 }
 """, 11)
-alt_not(s, "super(...) ortak alanları üst sınıftan doldurur · toString ve tip alt sınıflarda ezilir · geçersiz tutarda sayaç artmaz",
+alt_not(s, "super(...) ortak alanları üst sınıftan doldurur · toString ve tip alt sınıflarda ezilir · geçersiz tutarda sayaç artmaz · SabitGider otomatik aylık kayıt üretmez",
         "model/Islem.java → alanlar, setTutar, sayac, butceEtkisi, tip · model/Gelir.java, Gider.java, SabitGider.java → super, @Override, toString")
 
 # ---------------------------------------------------------------- 5 arayuz
@@ -361,7 +361,7 @@ cerceve(s, 7, "Koleksiyonlar: ArrayList ve HashMap")
 kutu_metin(s, 0.55, 1.45, 5.95, 0.55, "ArrayList", (), 16, dolgu=BORDO, cizgi=None, renk=BEYAZ)
 metin(s, 0.72, 2.15, 5.65, 1.9, [
     "ArrayList<Islem> islemler: bütün kayıtlar",
-    "islemEkle: add, islemSil: for-each + remove",
+    "islemEkle: add, islemSil: Iterator ile remove",
     "Kapasite alanı yok, liste kendini büyütür",
 ], 14, KOYU, aralik=6)
 kutu_metin(s, 6.83, 1.45, 5.95, 0.55, "HashMap", (), 16, dolgu=BORDO, cizgi=None, renk=BEYAZ)
@@ -462,7 +462,7 @@ for x, y, ad in konumlar:
     kutu(s, x - 0.03, y - 0.03, 3.66, r.height / 914400 + 0.06, dolgu=None, cizgi=BORDO, kalin=0.75,
          sekil=MSO_SHAPE.RECTANGLE)
 metin(s, 0.55, 6.55, 12.2, 0.45,
-      "Özet: 8 zorunlu gereksinim tamam · 11 dosya, 4 paket, 877 satır · Git + JUnit + Javadoc · Teşekkürler",
+      "Özet: 8 zorunlu gereksinim tamam · 11 dosya, 4 paket, 881 satır · Git + JUnit (19 test) + Javadoc · Teşekkürler",
       14, KOYU, True, hiza=PP_ALIGN.CENTER)
 
 prs.save(str(CIKTI))

@@ -1,0 +1,22 @@
+Kayitlar dosyadan yuklendi: 6 kayit.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 5
+--- YENI GIDER ---
+Kategoriler:
+Fatura (GIDER)
+Market (GIDER)
+Maas (GELIR)
+Burs (GELIR)
+Kira (GIDER)
+Aciklama: Deneme kaydi
+Tutar: 100
+Tarih (gg.aa.yyyy): 13.11.2026
+Kategori adi: Maas
+Odeme yontemi: Nakit
+Sabit gider mi? (e/h): h
+Hata: kategori turu islem turune uygun degil. Kayit eklenmedi.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 0
+Kayitlar dosyaya kaydedildi. Program kapatiliyor.

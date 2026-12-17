@@ -42,12 +42,12 @@ Slayt sırası ve başlıkları aynen şöyle olsun:
 - Her slaytta en fazla 5 madde olsun. Maddeler kısa olsun, uzun paragraf yazma.
 - Türkçe yaz. Noktalı virgül kullanma.
 - Sınıf ve metot adlarını kaynaktaki gibi ASCII yaz: Islem, Gelir, Gider, SabitGider, Kategori, ButceHesabi, Raporlanabilir, ButceService, Main, GecersizTutarException, KayitBulunamadiException, butceEtkisi, setTutar, setTarih, toplamGelir, aylikRapor, kategoriOzeti, kategoriBul, islemSil, compareTo, raporSatiri, yukle, kaydet, sirala, sonAy, aylikGider, tipAnalizi.
-- Kaynaklarda olmayan sayı, sınıf, metot veya iddia ekleme. Sayılar şöyle: başlangıç 5.000 TL, gelir 38.000 TL, gider 16.180 TL, net 26.820 TL, aylık limit 25.000 TL, 6 örnek kayıt, 5 kategori, 11 dosya, 4 paket, 877 satır, 10 işlev, 2 rapor, 8 zorunlu gereksinim.
+- Kaynaklarda olmayan sayı, sınıf, metot veya iddia ekleme. Sayılar şöyle: başlangıç 5.000 TL, gelir 38.000 TL, gider 16.180 TL, net 26.820 TL, aylık limit 25.000 TL, 6 örnek kayıt, 5 kategori, 11 dosya, 4 paket, 881 satır, 10 işlev, 2 rapor, 8 zorunlu gereksinim.
 - Renk paleti: krem zemin, bordo başlık ve vurgu çizgisi, koyu yeşil metin, kod parçaları için koyu gri kutu. Sade ve ciddi bir görünüm olsun. 16:9 yatay.
 - Her slaytta ince bir bordo alt çizgi ve sağ üstte "1 / 10" gibi slayt numarası olsun.
 - Slaytlara "Kod:" diye başlayan ek açıklama satırı ekleme. Bu satırlar ayrı çalışma dosyasında var.
 
-Son olarak tüm slaytları tutarlılık için kontrol et: dosya sayısı 11, paket sayısı 4, satır sayısı 877, menü 8 işlev ve 0 çıkış, slayt sayısı tam 10 olsun.
+Son olarak tüm slaytları tutarlılık için kontrol et: dosya sayısı 11, paket sayısı 4, satır sayısı 881, menü 8 işlev ve 0 çıkış, slayt sayısı tam 10 olsun.
 
 ## Video Overview istersen (isteğe bağlı)
 

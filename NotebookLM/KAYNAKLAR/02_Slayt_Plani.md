@@ -32,7 +32,7 @@ Kimler kullanır:
 
 Kapsam:
 - 10 işlev: ekle, listele, sil, sırala, özet, analiz, 2 rapor, dosya
-- 11 dosya (10 sınıf, 1 arayüz), 4 paket, 877 satır
+- 11 dosya (10 sınıf, 1 arayüz), 4 paket, 881 satır
 - Harici kütüphane yok, veritabanı yok
 - Tek kullanıcı, konsol arayüz, Türk lirası
 
@@ -274,4 +274,4 @@ Canlı demo: altı kayıt yüklü açılır, özet gösterilir, hatalı tutar ve
 
 Görseller: ekran1.png, ekran2.png, ekran3.png, ekran4.png
 
-Kapanış: Özet: 8 zorunlu gereksinim tamam · 11 dosya, 4 paket, 877 satır · Git + JUnit + Javadoc · Teşekkürler
+Kapanış: Özet: 8 zorunlu gereksinim tamam · 11 dosya, 4 paket, 881 satır · Git + JUnit + Javadoc · Teşekkürler

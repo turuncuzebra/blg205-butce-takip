@@ -15,7 +15,7 @@
 
 Gelir ve gider notları defter, mesaj ve banka uygulaması arasında dağınıktır. Ay sonunda net durum ve hangi kategoride ne kadar harcandığı belirsizdir. Aylık limit aşıldığında bunu zamanında gösteren bir araç yoktur.
 
-Çözüm: tek menüden çalışan, kayıtları `data/islemler.txt` dosyasında saklayan, saf Java ile yazılmış konsol uygulaması. Harici kütüphane yok, veritabanı yok, tek kullanıcı var, para birimi Türk lirası. Kod 11 dosya, 4 paket ve 877 satırdır. Metotlar kısa Javadoc yorumlarıyla açıklanmıştır.
+Çözüm: tek menüden çalışan, kayıtları `data/islemler.txt` dosyasında saklayan, saf Java ile yazılmış konsol uygulaması. Harici kütüphane yok, veritabanı yok, tek kullanıcı var, para birimi Türk lirası. Kod 11 dosya, 4 paket ve 881 satırdır. Metotlar kısa Javadoc yorumlarıyla açıklanmıştır.
 
 ## Örnek veri ve sayılar
 
@@ -119,7 +119,7 @@ public HashMap<String, Double> kategoriOzeti() {
 
 ## Kod hacmi
 
-11 dosya, 4 paket, toplam 877 satır. Bunun 668 satırı çalışan kod, 101 satırı açıklama ve Javadoc, 108 satırı boş satırdır. En uzun iki dosya `service/ButceService.java` (270 satır) ve `app/Main.java` (194 satırdır).
+11 dosya, 4 paket, toplam 881 satır. Bunun 668 satırı çalışan kod, 101 satırı açıklama ve Javadoc, 108 satırı boş satırdır. En uzun iki dosya `service/ButceService.java` (270 satır) ve `app/Main.java` (194 satırdır).
 
 ## Ekran görüntüleri (aynı klasörde)
 
@@ -133,7 +133,7 @@ public HashMap<String, Double> kategoriOzeti() {
 - Rapor 19 sayfa: kapak, 15 içerik sayfası, Ek A UML ve Ek B konsol çıktıları. 9 bölüm. Tüm metin 11-12 punto ve 1,15 satır aralığı.
 - UML sınıf diyagramı: 11 dosya, 4 paket, kalıtım ve arayüz okları.
 - Sunum: 10 slayt, 16:9.
-- Javadoc belgeleri, Git deposu ve 15 JUnit testi var.
+- Javadoc belgeleri, Git deposu ve 19 JUnit testi var.
 - Hocanın sınıf grubundaki yazılı duyurusuna göre demo videosu istenmiyor. Sunum sözlü yapılacak.
 
 ## Sunum kuralları

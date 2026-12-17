@@ -6,7 +6,7 @@ Cengiz Kılıç, 251205027
 
 Konsol tabanlı, veritabanı kullanmayan, verisini metin dosyasında tutan bir bütçe
 takip uygulaması. Saf Java, çalışan kodda harici kütüphane yok. Kod 11 dosya, 4 paket
-ve 877 satırdır. Sınıf ve metotlar kısa Javadoc yorumlarıyla açıklanmıştır.
+ve 881 satırdır. Sınıf ve metotlar kısa Javadoc yorumlarıyla açıklanmıştır.
 
 **Depo:** https://github.com/turuncuzebra/blg205-butce-takip
 
@@ -44,11 +44,11 @@ Rapor.pdf            final raporu, kapak ve ekler hariç 15 içerik sayfası,
 Sunum.pptx           on slaytlık sunum (16:9)
 README.txt           derleme, çalıştırma ve test talimatları
 UML/                 UML sınıf diyagramı (pdf, png, svg, üreteç betiği)
-Kod/src/             java kaynak kodları, 11 dosya, 4 paket, 877 satır
+Kod/src/             java kaynak kodları, 11 dosya, 4 paket, 881 satır
 Kod/data/            örnek veri dosyası, islemler.txt
 Kod/javadoc/         sınıf ve metot belgeleri (index.html)
 Kod/konsol-kayitlari/ rapora giren gerçek çalışma çıktıları
-test/                JUnit testleri (ButceServiceTest.java, 15 test)
+test/                JUnit testleri (ButceServiceTest.java, 19 test), konsol kayıtları
 Sunum/               konuşma metni ve soru cevap listesi
 00_Kapak/            rapor üreteçleri, terminal görüntüleme betiği ve
                      ekran görüntüleri (ekran/ klasörü)
@@ -61,7 +61,7 @@ Test klasörü ve `.md` belgeler ayrıca depoda bulunur.
 
 ## Derleme ve çalıştırma
 
-Bu sürüm JDK 25 ve Temurin JDK 17.0.21.1 ile derlenip çalıştırıldı. 64 kullanıcı senaryosu ve 15 JUnit testi iki sürümde de geçti.
+Bu sürüm JDK 25 ve Temurin JDK 17.0.20.1 ile derlenip çalıştırıldı. 64 kullanıcı senaryosu ve 19 JUnit testi iki sürümde de geçti.
 
 ```
 cd Kod
@@ -75,7 +75,7 @@ bu kökten çalıştırın.
 
 ## Testler
 
-JUnit 5 testleri `test/ButceServiceTest.java` dosyasındadır, 15 test vardır.
+JUnit 5 testleri `test/ButceServiceTest.java` dosyasındadır, 19 test vardır. Dosya testleri veri dosyasını yedekleyip geri yükler. Konsol kanıtları `test/konsol_kayitlari/` klasöründe ve JUnit özeti `test/junit_sonuc.txt` dosyasındadır.
 Test kütüphanesi yalnızca test içindir, uygulama çalışırken kullanılmaz.
 
 ```
@@ -96,7 +96,7 @@ Kalıtım zinciri üç seviyeli: Islem → Gider → SabitGider.
 
 ## Özellikler
 
-- 11 dosya (10 sınıf, 1 arayüz), 4 paket, 877 satır (668 çalışan kod, 101 açıklama, 108 boş),
+- 11 dosya (10 sınıf, 1 arayüz), 4 paket, 881 satır (672 çalışan kod, 101 açıklama, 108 boş),
   bütün alanlar private
 - Doğrulamalı ve final setter metotları, geçersiz tutarda özel istisna
 - Tarih LocalDate, ay bilgisi YearMonth ile tutulur; 31.02.2026 gibi tarihler reddedilir
@@ -117,7 +117,7 @@ Kalıtım zinciri üç seviyeli: Islem → Gider → SabitGider.
 - Lambda ve Stream ile toplam, filtre, sıralama, kategori özeti, aylık rapor
 - Menü: listeleme, bütçe özeti, tür analizi, gelir ve gider ekleme, kayıt silme,
   sıralı listeleme, iki rapor, çıkışta kaydetme
-- Javadoc belgeleri, 15 JUnit testi ve Git üzerinde düzenli commit geçmişi
+- Javadoc belgeleri, 19 JUnit testi ve Git üzerinde düzenli commit geçmişi
 
 ## Notlar
 

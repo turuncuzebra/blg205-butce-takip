@@ -21,15 +21,15 @@ CSS = """
 * { box-sizing: border-box; }
 body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 11pt;
        line-height: 1.15; color: #111; margin: 0; }
-h1 { font-size: 12pt; margin: 6pt 0 3pt 0; padding-bottom: 3pt; border-bottom: 1.5pt solid #8b1a1a;
+h1 { font-size: 12pt; margin: 4pt 0 3pt 0; padding-bottom: 3pt; border-bottom: 1.5pt solid #8b1a1a;
      page-break-after: avoid; break-after: avoid; }
-h2 { font-size: 11.5pt; margin: 4pt 0 1pt 0; color: #8b1a1a; page-break-after: avoid;
+h2 { font-size: 11.5pt; margin: 3pt 0 1pt 0; color: #8b1a1a; page-break-after: avoid;
      break-after: avoid; }
-h3 { font-size: 11pt; margin: 4pt 0 1pt 0; page-break-after: avoid; break-after: avoid; }
+h3 { font-size: 11pt; margin: 3pt 0 1pt 0; page-break-after: avoid; break-after: avoid; }
 p { margin: 0 0 2pt 0; text-align: justify; orphans: 2; widows: 2; }
-ul, ol { margin: 0 0 4pt 0; padding-left: 16pt; }
+ul, ol { margin: 0 0 3pt 0; padding-left: 16pt; }
 li { margin-bottom: 1pt; }
-table { border-collapse: collapse; width: 100%; font-size: 11pt; line-height: 1.15; margin: 2pt 0 4pt 0;
+table { border-collapse: collapse; width: 100%; font-size: 11pt; line-height: 1.15; margin: 2pt 0 3pt 0;
         page-break-inside: auto; break-inside: auto; }
 th, td { border: 0.75pt solid #888; padding: 2pt 4pt; vertical-align: top; line-height: 1.15; }
 th { background: #f0e6e6; font-weight: bold; text-align: left; }
@@ -43,8 +43,8 @@ tbody { page-break-inside: auto; break-inside: auto; }
 code { font-family: Consolas, monospace; font-size: 11pt; line-height: 1.15; background: #f4f4f4; padding: 0 2pt; }
 pre { font-family: Consolas, monospace; font-size: 11pt; line-height: 1.15; background: #1e1e1e;
       color: #e8e8e8; padding: 3pt 5pt; border-radius: 3pt; white-space: pre-wrap;
-      margin: 2pt 0 5pt 0; page-break-inside: auto; break-inside: auto; orphans: 4; widows: 4; }
-.ekran { border: 0.75pt solid #bbb; background: #fafafa; padding: 3pt 5pt; margin: 2pt 0 4pt 0;
+      margin: 2pt 0 3pt 0; page-break-inside: auto; break-inside: auto; orphans: 4; widows: 4; }
+.ekran { border: 0.75pt solid #bbb; background: #fafafa; padding: 3pt 5pt; margin: 2pt 0 2pt 0;
          font-family: Consolas, monospace; font-size: 11pt; line-height: 1.15; white-space: pre-wrap;
          page-break-inside: avoid; }
 .sayfa { page-break-after: always; }
@@ -147,7 +147,7 @@ KOD_GOREV = {
     "model/Islem.java": "Soyut üst sınıf, ortak alanlar, iki soyut metot, Comparable ve Raporlanabilir",
     "model/Kategori.java": "Kategori adı ve türü (GELIR veya GIDER)",
     "model/Raporlanabilir.java": "Rapor satırı üreten arayüz, aylık raporda kullanılır",
-    "model/SabitGider.java": "Her ay tekrarlayan gider, ödeme günü alanı",
+    "model/SabitGider.java": "Sabit gider türü, ödeme günü alanı (otomatik aylık kayıt üretmez)",
     "service/ButceService.java": "Hesaplama, listeleme, silme, sıralama, raporlar, dosya aktarımı",
 }
 
@@ -186,10 +186,9 @@ def govde():
 <p>Bir öğrencinin aylık gelir ve giderlerini tek yerden izlemesi, bütçesinin aylık limiti aşıp
 aşmadığını görmesi ve kayıtlarını kalıcı tutması için küçük bir konsol uygulaması geliştirildi.
 Uygulama Java ile yazıldı ve BLG205 yönergesindeki sekiz zorunlu gereksinimi eksiksiz karşılar.
-Kodun tamamı 11 dosya, 4 paket ve 877 satırdır. Amaç, sunumda satır satır savunulabilecek kadar
-sade ve okunabilir bir tasarım kurmaktır. Satırlar tek işlem yapacak şekilde açıldı, her metot kısa
-bir Javadoc yorumuyla açıklandı. Hesaplama ve raporlar Main sınıfında değil, ButceService sınıfındadır. Main
-yalnızca menüyü yazar, kullanıcıdan veri okur ve hata mesajını gösterir.</p>
+Kodun tamamı 11 dosya, 4 paket ve 881 satırdır. Satırlar tek işlem yapacak şekilde açıldı ve
+her metot kısa Javadoc yorumuyla açıklandı. Hesaplama ve raporlar Main sınıfında değil, ButceService
+sınıfındadır. Main yalnızca menüyü yazar, kullanıcıdan veri okur ve hata mesajını gösterir.</p>
 <h2>1.2 Kullanım senaryoları</h2>
 <table>
 <tr><th>No</th><th>Senaryo</th><th>Beklenen sonuç</th></tr>
@@ -246,7 +245,7 @@ bir sınıf açılmadı, böylece sınıf sayısı 11'de kaldı ve dosya biçimi
 <tr><td>Main</td><td>Sınıf</td><td>app</td><td>Menü, kullanıcı girdisi, hata mesajı, örnek veriler</td></tr>
 </table>
 <h2>2.3 Kaynak dosyaları</h2>
-<p>Aşağıdaki tablo, her kaynak dosyanın satır sayısını ve görevini gösterir. Toplam 877 satırın
+<p>Aşağıdaki tablo, her kaynak dosyanın satır sayısını ve görevini gösterir. Toplam 881 satırın
 668'ü çalışan koddur, 101'i açıklama ve Javadoc, 108'i boş satırdır. En uzun iki dosya ButceService
 (270 satır) ve Main (194 satır) sınıflarıdır.</p>
 """)
@@ -257,8 +256,8 @@ bir sınıf açılmadı, böylece sınıf sayısı 11'de kaldı ve dosya biçimi
 doğrudan nesnesi üretilemez, ancak ArrayList&lt;Islem&gt; içinde üç alt sınıf birlikte tutulur.
 Islem, Raporlanabilir ve Comparable&lt;Islem&gt; arayüzlerini uygular. ButceService bir ButceHesabi
 ve bir ArrayList&lt;Islem&gt; tutar, kategorileri HashMap&lt;String, Kategori&gt; içinde saklar.
-Main yalnızca ButceService'i kullanır. Ayrıntılı diyagram raporun sonundaki Ek A sayfasında,
-ayrıca UML.png dosyasında ve sunumun 3. slaytındadır.</p>
+Main yalnızca ButceService'i kullanır. Ayrıntılı diyagram Ek A'da, UML.png dosyasında ve
+sunumun 3. slaytındadır.</p>
 """)
 
     # ------------------------------------------------------------------ 3
@@ -276,7 +275,7 @@ ayrıca UML.png dosyasında ve sunumun 3. slaytındadır.</p>
 <tr><td>ArrayList ve HashMap</td><td>ButceService</td><td>islemler ArrayList, kategoriler HashMap. Kategori araması anahtarla yapılır</td></tr>
 <tr><td>Dosya işlemleri, dosya yoksa çökmez</td><td>ButceService.yukle, kaydet, Islem.dosyaSatiri</td><td>Dosya yoksa yukle false döner, Main örnek verileri yükler. Kayıt numarası dosyada saklanır, bozuk satır atlanır</td></tr>
 <tr><td>Lambda ve en az 2 Stream işlemi</td><td>ButceService</td><td>toplamGelir, toplamGider, aylikGider, sonAy, tipAnalizi, sirala, kategoriOzeti, aylikRapor</td></tr>
-<tr><td>Ek puan: JUnit birim testleri</td><td>test/ButceServiceTest.java</td><td>15 JUnit testi model ve servis kurallarını doğrular</td></tr>
+<tr><td>Ek puan: JUnit birim testleri</td><td>test/ButceServiceTest.java</td><td>19 JUnit testi model, servis ve dosya işlemleri kurallarını doğrular</td></tr>
 </table>
 <h2>3.2 Kapsülleme ve doğrulamalı setter</h2>
 <p>Islem sınıfındaki tüm alanlar private'tır. Kurucu, değerleri doğrudan atamak yerine setter
@@ -336,8 +335,9 @@ yapıdadır, farkı odeme alanı ve eksi etkisidir. ButceService listesi
 ArrayList&lt;Islem&gt; tipindedir, bu yüzden toplamlar ve raporlar tek bir döngüyle bütün türler
 üzerinde çalışır. Aşağıdaki kodda alt sınıfların kurucuları super ile ortak alanları üst sınıfa
 devreder. Gelir kaynak, Gider ödeme yöntemi boş olamaz. SabitGider ödeme gününü tarihten
-alır, günün 1-31 arasında ve tarihteki günle aynı olduğunu doğrular. Her sınıf dosya satırını
-kendi ekAlan metoduyla tamamlar; böylece kaydet sırasında instanceof zinciri gerekmez.</p>
+alır, günün 1-31 arasında ve tarihteki günle aynı olduğunu doğrular. Sabit gider türü tanımlanır
+ve ödeme günü saklanır, ancak otomatik aylık kayıt üretilmez. Her sınıf dosya satırını kendi ekAlan
+metoduyla tamamlar; böylece kaydet sırasında instanceof zinciri gerekmez.</p>
 """)
     p.append(kod("""
 public class Gelir extends Islem {
@@ -408,9 +408,10 @@ public class GecersizTutarException extends Exception {
     }
 }
     public void islemSil(int id) throws KayitBulunamadiException {
-        for (Islem i : islemler) {
-            if (i.getId() == id) {
-                islemler.remove(i);
+        Iterator<Islem> gezen = islemler.iterator();
+        while (gezen.hasNext()) {
+            if (gezen.next().getId() == id) {
+                gezen.remove();
                 return;
             }
         }
@@ -452,8 +453,8 @@ ve sayılır, kullanıcıya toplam sayı uyarı olarak yazılır. I satırları 
 metoduyla türüne göre Gelir, Gider veya SabitGider nesnesine çevrilir. Satırdaki id okunur ve
 kayıt numarası korunur, sayaç en büyük numaraya ayarlanır. Tanınmayan türdeki, kategorisi
 bulunmayan veya kategori türü uymayan satırlar da atlanır. kaydet metodu kategorileri K,
-işlemleri I satırı olarak yazar; her kayıt kendi dosyaSatiri metodunu üretir. Açıklama, kaynak
-ve ödeme yöntemindeki dikey çizgi temizle ile boşluğa çevrilir, çünkü çizgi alan ayırıcıdır.</p>
+işlemleri I satırı olarak yazar; her kayıt kendi dosyaSatiri metodunu üretir. Dikey çizgi boşluğa
+çevrilir, çünkü çizgi alan ayırıcıdır.</p>
 """)
     p.append(kod("""
     public boolean yukle() {
@@ -631,8 +632,9 @@ numarası bildirilir.</p>
     p.append("""
 <h2>6.5 Gider ekleme</h2>
 <p>Gider eklemede kaynak yerine ödeme yöntemi istenir. Sonra "Sabit gider mi? (e/h)" sorusu
-gelir. h denirse Gider, e denirse SabitGider nesnesi eklenir; ödeme günü tarihten alınır. Tutarda
-1.500 gibi noktalı binlik ayırıcı da 1500 olarak okunur.</p>
+gelir. h denirse Gider, e denirse SabitGider nesnesi eklenir; ödeme günü tarihten alınır. Sabit gider
+her ay otomatik oluşturulmaz, ödeme günü yalnızca kayıtta saklanır. Tutarda 1.500 gibi noktalı
+binlik ayırıcı da 1500 olarak okunur.</p>
 """)
     p.append(ek_b_ekle("Gider ekleme (6.5)", ("b.txt", "YENI GIDER", "Kayit eklendi")))
     p.append("""
@@ -710,7 +712,7 @@ yazılır. Rapor satırı Raporlanabilir arayüzünden gelir.</p>
 <h1>7. Karşılaşılan Sorunlar ve Çözümler</h1>
 <table>
 <tr><th>No</th><th>Sorun</th><th>Çözüm</th></tr>
-<tr><td>1</td><td>İlk sürüm 12 dosya ve 1441 satırdı, satırlar çok sıkışıktı</td><td>Dosya işlemleri ButceService içine alındı, raporlar sadeleştirildi, satırlar tek işlem yapacak şekilde açıldı, Javadoc yorumları eklendi, kod 11 dosya ve 877 satır oldu</td></tr>
+<tr><td>1</td><td>İlk sürüm 12 dosya ve 1441 satırdı, satırlar çok sıkışıktı</td><td>Dosya işlemleri ButceService içine alındı, raporlar sadeleştirildi, satırlar tek işlem yapacak şekilde açıldı, Javadoc yorumları eklendi, kod 11 dosya ve 881 satır oldu</td></tr>
 <tr><td>2</td><td>Tarih yalnızca biçimle denetlenince 31.02.2026 kabul ediliyordu</td><td>setTarih, LocalDate.parse ile STRICT çözümleme yapar, takvimde olmayan tarihi reddeder</td></tr>
 <tr><td>3</td><td>Aynı tarihli kayıtlarda sıralama kararsızdı</td><td>compareTo önce LocalDate tarihini, eşitlikte numarayı karşılaştırır</td></tr>
 <tr><td>4</td><td>SabitGider aynı zamanda Gider olduğu için tür analizinde iki kez sayılabilirdi</td><td>SabitGider önce sayılır, Gider sayımında SabitGider dışarıda bırakılır</td></tr>
@@ -754,7 +756,7 @@ bozulması düzeltildi.</p>
 <tr><td>İstisnalar</td><td>Cengiz Kılıç 251205027</td><td>GecersizTutarException, KayitBulunamadiException</td></tr>
 <tr><td>Hesaplama, raporlar ve dosya</td><td>Cengiz Kılıç 251205027</td><td>ButceService, yukle ve kaydet metotları</td></tr>
 <tr><td>Kullanıcı arayüzü</td><td>Cengiz Kılıç 251205027</td><td>Main menüsü, ekleme, silme, rapor akışı, örnek veriler</td></tr>
-<tr><td>Test ve doğrulama</td><td>Cengiz Kılıç 251205027</td><td>14 konsol oturumu, 64 kullanıcı senaryosu, 15 JUnit testi, hatalı girişler, dosya yok</td></tr>
+<tr><td>Test ve doğrulama</td><td>Cengiz Kılıç 251205027</td><td>14 konsol oturumu, 64 kullanıcı senaryosu, 19 JUnit testi, hatalı girişler, dosya yok</td></tr>
 <tr><td>Rapor ve sunum</td><td>Cengiz Kılıç 251205027</td><td>Rapor.pdf, Sunum.pptx, konuşma metni, soru-cevap</td></tr>
 </table>
 """)
@@ -769,7 +771,9 @@ bozulması düzeltildi.</p>
 <li><b>Freebuff kodlama asistanı:</b> kod ve belgelerin düzenlenmesi, hataların bulunması, testler, rapor, sunum ve UML betikleri.</li>
 <li><b>Claude:</b> teslim öncesi bağımsız kod incelemesi ve öneri listesi.</li>
 </ul>
-<p>Kod 64 kullanıcı senaryosu, 14 konsol oturumu ve 15 JUnit testiyle doğrulanmıştır. Anlaşılması ve savunulması öğrenciye aittir.</p>
+<p>Kod 64 kullanıcı senaryosu, 14 konsol oturumu ve 19 JUnit testiyle doğrulanmıştır. Kanıtlar
+paketteki test/konsol_kayitlari/ klasöründe ve test/junit_sonuc.txt dosyasındadır. Anlaşılması ve
+savunulması öğrenciye aittir.</p>
 <h2>9.2 Kaynakça</h2>
 <ol>
 <li>BLG205 Nesne Tabanlı Programlamaya Giriş ders slaytları, hafta 1-15, İstanbul Rumeli Üniversitesi, 2026.</li>

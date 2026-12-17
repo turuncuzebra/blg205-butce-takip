@@ -1,0 +1,21 @@
+Kayitlar dosyadan yuklendi: 6 kayit.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 4
+--- YENI GELIR ---
+Kategoriler:
+Fatura (GIDER)
+Market (GIDER)
+Maas (GELIR)
+Burs (GELIR)
+Kira (GIDER)
+Aciklama: Kitap telifi
+Tutar: 1500,50
+Tarih (gg.aa.yyyy): 15.11.2026
+Kategori adi: Maas
+Kaynak: Telif
+Kayit eklendi. Numara: #7
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 0
+Kayitlar dosyaya kaydedildi. Program kapatiliyor.

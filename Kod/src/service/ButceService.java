@@ -7,8 +7,11 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import exception.GecersizTutarException;
@@ -35,8 +38,8 @@ public class ButceService {
     /** Servisi verilen hesap bilgisiyle olusturur. */
     public ButceService(ButceHesabi hesap) { this.hesap = hesap; }
 
-    /** Kayit listesini dondurur. */
-    public ArrayList<Islem> getIslemler() { return islemler; }
+    /** Kayit listesini degistirilemez gorunum olarak dondurur. */
+    public List<Islem> getIslemler() { return Collections.unmodifiableList(islemler); }
 
     /** Hic kategori yuklu degilse true doner. */
     public boolean kategoriYokMu() { return kategoriler.isEmpty(); }
@@ -72,9 +75,10 @@ public class ButceService {
 
     /** Numarasi verilen kaydi siler, bulamazsa KayitBulunamadiException firlatir. */
     public void islemSil(int id) throws KayitBulunamadiException {
-        for (Islem i : islemler) {
-            if (i.getId() == id) {
-                islemler.remove(i);
+        Iterator<Islem> gezen = islemler.iterator();
+        while (gezen.hasNext()) {
+            if (gezen.next().getId() == id) {
+                gezen.remove();
                 return;
             }
         }

@@ -5,8 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -178,5 +182,94 @@ class ButceServiceTest {
     void paraYazIkiBasamakliVeIsaretsizYazar() {
         assertEquals("5000.00", Islem.paraYaz(-5000));
         assertEquals("1500.50", Islem.paraYaz(1500.5));
+    }
+
+    @Test
+    void getIslemlerDegistirilemezListeDondurur() throws GecersizTutarException {
+        ButceService servis = ornekServis();
+        List<Islem> liste = servis.getIslemler();
+        assertEquals(4, liste.size());
+        assertThrows(UnsupportedOperationException.class,
+                () -> liste.add(new Gelir("Yeni", 100, "01.11.2026", maas(), "X")));
+        assertThrows(UnsupportedOperationException.class, () -> liste.remove(0));
+        assertEquals(4, servis.getIslemler().size());
+    }
+
+    @Test
+    void kaydedilenKayitlarYenidenYuklenir() throws Exception {
+        veriDosyasiKorunarak(() -> {
+            Files.deleteIfExists(Path.of("data/islemler.txt"));
+            ButceService yazan = new ButceService(new ButceHesabi("Test", "1", 5000, 25000));
+            yazan.kategoriEkle(maas());
+            yazan.kategoriEkle(kira());
+            yazan.islemEkle(new Gelir("Proje", 1000, "01.11.2026", maas(), "Serbest"));
+            yazan.islemEkle(new SabitGider("Kira", 500, "05.11.2026", kira(), "Havale", 5));
+            assertTrue(yazan.kaydet());
+            ButceService okuyan = new ButceService(new ButceHesabi("Test", "1", 5000, 25000));
+            assertTrue(okuyan.yukle());
+            assertEquals(0, okuyan.getAtlananSatir());
+            assertEquals(2, okuyan.getIslemler().size());
+            assertEquals(1000.0, okuyan.toplamGelir());
+            assertEquals(500.0, okuyan.toplamGider());
+            assertEquals(5500.0, okuyan.netBakiye());
+            assertEquals("Sabit Gider", okuyan.getIslemler().get(1).tip());
+            assertTrue(okuyan.getIslemler().get(0).dosyaSatiri().endsWith("|Serbest"));
+        });
+    }
+
+    @Test
+    void dosyadanYuklenenNumaraKorunur() throws Exception {
+        veriDosyasiKorunarak(() -> {
+            Files.deleteIfExists(Path.of("data/islemler.txt"));
+            ButceService yazan = new ButceService(new ButceHesabi("Test", "1", 0, 100));
+            yazan.kategoriEkle(maas());
+            yazan.islemEkle(new Gelir("Eski kayit", 100, "01.11.2026", maas(), "X", 700));
+            assertTrue(yazan.kaydet());
+            ButceService okuyan = new ButceService(new ButceHesabi("Test", "1", 0, 100));
+            assertTrue(okuyan.yukle());
+            assertEquals(700, okuyan.getIslemler().get(0).getId());
+            okuyan.islemEkle(new Gelir("Yeni kayit", 50, "02.11.2026", maas(), "X"));
+            assertTrue(okuyan.getIslemler().get(1).getId() > 700);
+        });
+    }
+
+    @Test
+    void bozukSatirDigerKayitlariEngellemez() throws Exception {
+        veriDosyasiKorunarak(() -> {
+            Files.createDirectories(Path.of("data"));
+            Files.writeString(Path.of("data/islemler.txt"),
+                    "K|Maas|GELIR\nK|Kira|GIDER\n"
+                    + "I|500|Gelir|Gecerli gelir|100.0|01.11.2026|Maas|X\n"
+                    + "X|bozuk satir\n"
+                    + "I|abc|Gelir|Bozuk numara|100.0|01.11.2026|Maas|X\n"
+                    + "I|501|Gider|Gecerli gider|50.0|02.11.2026|Kira|Nakit\n");
+            ButceService servis = new ButceService(new ButceHesabi("Test", "1", 0, 100));
+            assertTrue(servis.yukle());
+            assertEquals(2, servis.getAtlananSatir());
+            assertEquals(2, servis.getIslemler().size());
+            assertEquals(500, servis.getIslemler().get(0).getId());
+            assertEquals(501, servis.getIslemler().get(1).getId());
+            assertEquals(100.0, servis.toplamGelir());
+            assertEquals(50.0, servis.toplamGider());
+        });
+    }
+
+    private void veriDosyasiKorunarak(DosyaTesti testi) throws Exception {
+        Path dosya = Path.of("data/islemler.txt");
+        byte[] yedek = Files.exists(dosya) ? Files.readAllBytes(dosya) : null;
+        try {
+            testi.calistir();
+        } finally {
+            if (yedek == null) {
+                Files.deleteIfExists(dosya);
+            } else {
+                Files.createDirectories(dosya.getParent());
+                Files.write(dosya, yedek);
+            }
+        }
+    }
+
+    private interface DosyaTesti {
+        void calistir() throws Exception;
     }
 }

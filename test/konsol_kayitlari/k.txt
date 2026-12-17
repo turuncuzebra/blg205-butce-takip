@@ -1,0 +1,20 @@
+Kayitlar dosyadan yuklendi: 6 kayit.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 6
+Silinecek numara: 6
+Kayit silindi.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 6
+Silinecek numara: 99
+Hata: kayit bulunamadi: #99
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 6
+Silinecek numara: abc
+Hata: sayi girin.
+
+1) Listele 2) Ozet 3) Tur analizi 4) Gelir ekle 5) Gider ekle 6) Sil 7) Sirala 8) Raporlar 0) Cikis
+Seciminiz: 0
+Kayitlar dosyaya kaydedildi. Program kapatiliyor.

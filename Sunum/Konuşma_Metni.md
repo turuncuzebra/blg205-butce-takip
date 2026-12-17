@@ -15,7 +15,7 @@ Kullanım notu:
 
 Anlatım:
 
-> Merhaba hocam, ben Cengiz Kılıç, 251205027. Projemin adı Kişisel Gelir Gider ve Bütçe Takip Sistemi. Kullanıcı gelir ve giderlerini tek menüden ekliyor, listeliyor, siliyor ve raporluyor. Kayıtlar metin dosyasında saklanıyor. Harici kütüphane ve veritabanı kullanmadım. Kodun tamamı 11 dosya, 4 paket ve 877 satır. Metotlar kısa Javadoc yorumlarıyla açıklanmış. Sağdaki görüntü programın gerçek çalışması.
+> Merhaba hocam, ben Cengiz Kılıç, 251205027. Projemin adı Kişisel Gelir Gider ve Bütçe Takip Sistemi. Kullanıcı gelir ve giderlerini tek menüden ekliyor, listeliyor, siliyor ve raporluyor. Kayıtlar metin dosyasında saklanıyor. Harici kütüphane ve veritabanı kullanmadım. Kodun tamamı 11 dosya, 4 paket ve 881 satır. Metotlar kısa Javadoc yorumlarıyla açıklanmış. Sağdaki görüntü programın gerçek çalışması.
 
 Geçiş: "Önce problemi ve kapsamı anlatayım."
 
@@ -27,7 +27,7 @@ Geçiş: "Önce problemi ve kapsamı anlatayım."
 
 Anlatım:
 
-> Problem şu: gelir ve gider notları defter, mesaj ve banka uygulaması arasında dağınık. Ay sonunda net durum belirsiz. Çözüm olarak tek menüden kayıt ekleyen, listeleyen ve özet çıkaran bir program yazdım. Kayıtlar data/islemler.txt dosyasında kalıcı. Kapsam: 10 işlev var. Ekleme, listeleme, silme, sıralama, özet, tür analizi, iki rapor ve dosya işlemleri. 11 dosya, 4 paket, 877 satır. Tek kullanıcı, konsol arayüz, Türk lirası.
+> Problem şu: gelir ve gider notları defter, mesaj ve banka uygulaması arasında dağınık. Ay sonunda net durum belirsiz. Çözüm olarak tek menüden kayıt ekleyen, listeleyen ve özet çıkaran bir program yazdım. Kayıtlar data/islemler.txt dosyasında kalıcı. Kapsam: 10 işlev var. Ekleme, listeleme, silme, sıralama, özet, tür analizi, iki rapor ve dosya işlemleri. 11 dosya, 4 paket, 881 satır. Tek kullanıcı, konsol arayüz, Türk lirası.
 
 Geçiş: "Bu işlevler hangi sınıflarda, şimdi ona geçiyorum."
 
@@ -117,16 +117,16 @@ Geçiş: "Son olarak menüyü ve demoyu göstereyim."
 
 ## Slayt 10 — Demo ve özet
 
-**Ezber cümle:** "Menüde sekiz işlev var, sıfır çıkıştır ve kaydeder. Sekiz zorunlu gereksinim tamam, kod 877 satır."
+**Ezber cümle:** "Menüde sekiz işlev var, sıfır çıkıştır ve kaydeder. Sekiz zorunlu gereksinim tamam, kod 881 satır."
 
 Anlatım:
 
-> Menü tek satır: 1 listele, 2 özet, 3 tür analizi, 4 gelir ekle, 5 gider ekle, 6 sil, 7 sırala, 8 raporlar, 0 çıkış. Canlı demoda altı örnek kayıt yüklü açılır. Özet gösterilir: gelir 38.000, gider 16.180, net 26.820, limit 25.000, sınır aşılmadı. Gelir eklemede sıfır tutar denenir, hata mesajı görünür. Gider eklemede 1.500 yazılıp sabit gider seçilir. Aylık raporda 11.2026 seçilir. Çıkışta kayıtlar dosyaya yazılır. Özetle: sekiz zorunlu gereksinim tamam, 11 dosya, 4 paket, 877 satır, 15 JUnit testi, Javadoc ve Git hazır. Teşekkürler.
+> Menü tek satır: 1 listele, 2 özet, 3 tür analizi, 4 gelir ekle, 5 gider ekle, 6 sil, 7 sırala, 8 raporlar, 0 çıkış. Canlı demoda altı örnek kayıt yüklü açılır. Özet gösterilir: gelir 38.000, gider 16.180, net 26.820, limit 25.000, sınır aşılmadı. Gelir eklemede sıfır tutar denenir, hata mesajı görünür. Gider eklemede 1.500 yazılıp sabit gider seçilir. Aylık raporda 11.2026 seçilir. Çıkışta kayıtlar dosyaya yazılır. Özetle: sekiz zorunlu gereksinim tamam, 11 dosya, 4 paket, 881 satır, 19 JUnit testi, Javadoc ve Git hazır. Teşekkürler.
 
 ## Olası takılmalar ve kısa cevaplar
 
-- **Kod neden 877 satır?** İlk sürüm 300 satırdı. Satırları tek işlem yapacak şekilde açtım ve her metoda Javadoc yorumu ekledim. Yönerge satır sınırı koymuyor. Amaç, her satırı savunulabilir tutmak. İşlevlerin tamamı var, fazlalık yok.
-- **JUnit testi var mı?** Evet, test/ButceServiceTest.java içinde 15 JUnit 5 testi var, tamamı geçti.
+- **Kod neden 881 satır?** İlk sürüm 300 satırdı. Satırları tek işlem yapacak şekilde açtım ve her metoda Javadoc yorumu ekledim. Yönerge satır sınırı koymuyor. Amaç, her satırı savunulabilir tutmak. İşlevlerin tamamı var, fazlalık yok.
+- **JUnit testi var mı?** Evet, test/ButceServiceTest.java içinde 19 JUnit 5 testi var, tamamı geçti.
 - **Son kontrolde hangi hataları düzelttin?** Eksi net bakiye işareti, kaynak ve ödemede dikey çizgi, UTF-8 BOM, kategori sırası, KİRA gibi Türkçe büyük İ, boş ay raporu, geçersiz sıralama seçimi ve kategorisiz dosya. İkinci incelemede binlik ayırıcı, sabit gider menüsü, kalıcı kayıt numarası, servis düzeyinde tür denetimi, atlanan satır uyarısı, ay doğrulaması, sabit gider gün tutarlılığı ve LocalDate geçişi eklendi. Üçüncü incelemede bozuk dosyadaki geçersiz kaydın sayacı büyütmesi ve Windows konsolunda Türkçe girişin bozulması düzeltildi. Dördüncü incelemede UTF-8 olmayan varsayılan kodlamada yönlendirilmiş girişin bozulması ve sayaç sınırında negatif numara üretilmesi düzeltildi.
 - **Dosya sınıfı neden yok?** Dosya işlemleri iki metot, ButceService içinde. Ayrı sınıf açmak 11 dosyayı 12'ye çıkarır, kazanç getirmez.
 - **Ay seçimi neden yok?** Özet, kayıtlardaki en son ayı otomatik bulur. Aylık rapor ayı kullanıcıdan ister.

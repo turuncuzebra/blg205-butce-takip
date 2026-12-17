@@ -2,7 +2,7 @@
 """
 UML sinif diyagramini SVG olarak uretir.
 Kutulardaki alan ve metotlar final koddaki dosyalarla birebir ayni.
-Dort paket var: model, exception, service, app. Toplam 11 dosya, 877 satir.
+Dort paket var: model, exception, service, app. Toplam 11 dosya, 891 satir.
 """
 
 W = 2100
@@ -124,7 +124,7 @@ def ok(noktalar, tur="kalinim", kesikli=False):
 # ------------------------------------------------------------------ baslik
 baslik(32, 36, "Kişisel Gelir-Gider ve Bütçe Takip Sistemi", 17)
 yazi(32, 56, "UML sınıf diyagramı  |  BLG205 Nesne Tabanlı Programlamaya Giriş  |  "
-             "Cengiz Kılıç 251205027  |  Final (11 dosya, 4 paket, 877 satır)", 10.5)
+             "Cengiz Kılıç 251205027  |  Final (11 dosya, 4 paket, 881 satır)", 10.5)
 
 # ------------------------------------------------------------------ paketler
 paket(20, 70, 1430, 790, "model")
@@ -247,7 +247,7 @@ serv = kutu(1500, 272, 560, "ButceService", None,
              "- kategoriler : HashMap<String, Kategori>",
              "- atlananSatir : int"],
             ["+ ButceService(hesap : ButceHesabi)",
-             "+ getIslemler() : ArrayList<Islem>",
+             "+ getIslemler() : List<Islem>",
              "+ kategoriYokMu() : boolean",
              "+ getAtlananSatir() : int",
              "- anahtar(ad : String) : String",

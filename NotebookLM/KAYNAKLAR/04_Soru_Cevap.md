@@ -8,7 +8,7 @@ Sunumdan sonra gelebilecek sorular ve kısa cevaplar. Kod adları ASCII yazıld�
 C: Gelir ve giderleri tek menüden takip etmek, bütçe özetini ve aylık limit durumunu göstermek, kayıtları dosyada kalıcı tutmak.
 
 **S: Kod kaç satır?**
-C: 11 dosya, 4 paket, toplam 877 satır. Bunun 668'ü çalışan kod, 101'i açıklama ve Javadoc, 108'i boş satır.
+C: 11 dosya, 4 paket, toplam 881 satır. Bunun 668'ü çalışan kod, 101'i açıklama ve Javadoc, 108'i boş satır.
 
 **S: Yönerge satır sınırı koyuyor mu?**
 C: Hayır, yönerge satır sayısı için sınır koymuyor. Ben sunumda savunabileceğim en sade ve okunur sürümü yazdım.
@@ -319,10 +319,10 @@ C: "Gecersiz secim. Menudeki bir numarayi girin." yazılır, menü yeniden göst
 C: Java 17 switch ifadesi. Kod kısa ve okunur oluyor, break yazmak gerekmiyor.
 
 **S: Programı nasıl test ettin?**
-C: 14 konsol oturumu kaydettim: listeleme, özet, tür analizi, gelir ve gider ekleme, abc tutar, 0 tutar, yanlış kategori, 31.02.2026 tarihi, silme, olmayan kayıt, sayı olmayan numara, iki sıralama, iki rapor, dosya yok, geçersiz seçim ve sabit gider ekleme. Kayıtlar Kod/konsol-kayitlari klasöründe. Ayrıca her menü seçeneği, hatalı giriş, bozuk dosya, silme, sıralama, rapor ve yıl geçişi için 64 kullanıcı senaryosu ve 15 JUnit testi çalıştırdım.
+C: 14 konsol oturumu kaydettim: listeleme, özet, tür analizi, gelir ve gider ekleme, abc tutar, 0 tutar, yanlış kategori, 31.02.2026 tarihi, silme, olmayan kayıt, sayı olmayan numara, iki sıralama, iki rapor, dosya yok, geçersiz seçim ve sabit gider ekleme. Kayıtlar Kod/konsol-kayitlari klasöründe. Ayrıca her menü seçeneği, hatalı giriş, bozuk dosya, silme, sıralama, rapor ve yıl geçişi için 64 kullanıcı senaryosu ve 19 JUnit testi çalıştırdım.
 
 **S: JUnit testi yazdın mı?**
-C: Evet. test/ButceServiceTest.java dosyasında 15 JUnit 5 testi var. Tutar ve tarih doğrulaması, kategori türü, butceEtkisi, sabit gider günü, tür uyumu, silme, toplamlar, sonAy, aylık rapor, kategori özeti, dosya satırı ve kalıcı id kurallarını sınar. 15 testin tamamı geçti. Test kütüphanesi yalnızca test içindir, uygulama çalışırken kullanılmaz.
+C: Evet. test/ButceServiceTest.java dosyasında 19 JUnit 5 testi var; dosya kaydetme, yeniden yükleme, bozuk satır ve değiştirilemez liste testleri de bunlara dâhil. Tutar ve tarih doğrulaması, kategori türü, butceEtkisi, sabit gider günü, tür uyumu, silme, toplamlar, sonAy, aylık rapor, kategori özeti, dosya satırı ve kalıcı id kurallarını sınar. 19 testin tamamı geçti. Test kütüphanesi yalnızca test içindir, uygulama çalışırken kullanılmaz.
 
 **S: Dosya yok senaryosunu nasıl denedin?**
 C: data/islemler.txt dosyasını sildim, programı açtım. "Veri dosyasi bulunamadi, ornek veriler yuklendi." mesajıyla 6 kayıt geldi, çıkışta dosya yeniden oluştu.
@@ -354,7 +354,7 @@ C: 6 kayıtta Gelir 2, Gider 2, Sabit gider 2, toplam 6. SabitGider önce sayıl
 ## Süreç, belgeler, yapay zekâ
 
 **S: Kodu nasıl bu kadar okunur yazdın?**
-C: Kısa metotlar, satır başına tek işlem, anlamlı adlar, her metotta Javadoc açıklaması, Java 17 switch ve kullanılmayan alanların kaldırılması. Dosya işlemleri ayrı sınıf yerine ButceService içinde. Son sürümde satırlar tek işlem yapacak şekilde açıldı, Javadoc eklendi, toplam 877 satır oldu.
+C: Kısa metotlar, satır başına tek işlem, anlamlı adlar, her metotta Javadoc açıklaması, Java 17 switch ve kullanılmayan alanların kaldırılması. Dosya işlemleri ayrı sınıf yerine ButceService içinde. Son sürümde satırlar tek işlem yapacak şekilde açıldı, Javadoc eklendi, toplam 881 satır oldu.
 
 **S: Kodun uzaması kaliteyi düşürmedi mi?**
 C: Düşürmedi. Satırlar tek işlem yapacak şekilde açıldı, her metoda Javadoc yazıldı, 668 satır çalışan kod var. Her sınıfın tek sorumluluğu var, iş mantığı Main'de değil, doğrulamalar yerinde.
@@ -390,7 +390,7 @@ C: JDK 17 veya üzeri. Teslim ZIP'inde src ve data klasörlerinin bulunduğu kö
 C: Yeni bir işlem türü için Islem'den türetip butceEtkisi ve tip metotlarını yazmak yeterli. Yeni rapor için ButceService'e Stream metodu eklenir, Main'deki rapor menüsüne bağlanır.
 
 **S: En çok zorlandığın yer neresiydi?**
-C: Kodu 1441 satırdan sadeleştirirken işlevlerden ödün vermemek. Son sürümde satırları okunur hale getirip 877 satıra çıkardım, her metoda Javadoc yazdım. Hangi sınıfın gerçekten gerekli olduğunu ayırmak zaman aldı.
+C: Kodu 1441 satırdan sadeleştirirken işlevlerden ödün vermemek. Son sürümde satırları okunur hale getirip 881 satıra çıkardım, her metoda Javadoc yazdım. Hangi sınıfın gerçekten gerekli olduğunu ayırmak zaman aldı.
 
 **S: Bu projeden ne öğrendin?**
 C: Sade tasarımın sunumda ne kadar önemli olduğunu, soyut sınıf ve arayüzün listeyi nasıl tek tipe indirdiğini, istisnaların akışı nasıl güvenli tuttuğunu öğrendim.

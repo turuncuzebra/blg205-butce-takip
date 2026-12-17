@@ -3,7 +3,7 @@ Kişisel Gelir Gider ve Bütçe Takip Sistemi, Final
 Cengiz Kılıç, 251205027, Yapay Zekâ ve Makine Öğrenmesi
 
 1) ORTAM
-   JDK    : JDK 25 ve Temurin JDK 17.0.21.1 ile derlendi ve çalıştırıldı.
+   JDK    : JDK 25 ve Temurin JDK 17.0.20.1 ile derlendi ve çalıştırıldı.
             Kod 17 ve üzeri tüm sürümlerde derlenir.
    IDE    : Zorunlu değil, komut satırı yeterli. IntelliJ IDEA veya Eclipse
             ile src klasörü kaynak olarak gösterilebilir.
@@ -37,11 +37,14 @@ Cengiz Kılıç, 251205027, Yapay Zekâ ve Makine Öğrenmesi
    sayacı büyütmez ve ekrana "Uyari: N satir okunamadi, atlandi." yazılır.
    Sayaç sınırına ulaşılırsa yeni kayıt reddedilir, negatif numara üretilmez.
 
-6) TESTLER (JUnit 5, 15 test, ek puan)
+6) TESTLER (JUnit 5, 19 test, ek puan)
    src, data ve test klasörlerinin bulunduğu kökte:
    javac -encoding UTF-8 -cp "build;test/lib/junit-platform-console-standalone-1.11.4.jar" -d test/build test/ButceServiceTest.java
    java -jar test/lib/junit-platform-console-standalone-1.11.4.jar execute -cp "build;test/build" --scan-class-path
    Test kütüphanesi yalnızca test içindir, uygulama çalışırken kullanılmaz.
+   Dosya testleri data/islemler.txt dosyasını geçici olarak değiştirir ve test
+   sonunda özgün içeriği geri yükler. Test kanıtları: test/konsol_kayitlari/
+   (14 konsol oturumu) ve test/junit_sonuc.txt (JUnit özeti).
 
 7) KODLAMA
    Kaynak dosyalar ASCII tutulmuştur, böylece bölge ayarı ve konsol kodlaması
@@ -50,7 +53,7 @@ Cengiz Kılıç, 251205027, Yapay Zekâ ve Makine Öğrenmesi
    UTF-8 ile okunur. Belgeler tam Türkçe karakter kullanır.
 
 8) PAKET İÇERİĞİ (teslim ZIP'i kök düzeni)
-   src/          on bir java dosyası, dört paket, 877 satır
+   src/          on bir java dosyası, dört paket, 881 satır
    data/         örnek veri dosyası, islemler.txt
    javadoc/      sınıf ve metot belgeleri (index.html tarayıcıda açılır)
    README.txt    bu dosya
@@ -58,7 +61,7 @@ Cengiz Kılıç, 251205027, Yapay Zekâ ve Makine Öğrenmesi
    UML.pdf       UML sınıf diyagramı, A3 yatay
    Rapor.pdf     final raporu
    Sunum.pptx    on slaytlık sunum
-   test/         15 JUnit testi ve test kütüphanesi
+   test/         19 JUnit testi, test kütüphanesi, konsol kayıtları, JUnit sonucu
 
 9) GITHUB DEPOSU
    https://github.com/turuncuzebra/blg205-butce-takip
